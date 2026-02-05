@@ -1,2 +1,12 @@
-build:
-	g++ simple.cpp -o app.exe $(pkg-config --cflags --libs sdl2)
+PROJ=steal
+FLAGS=$(shell sdl2-config --cflags)
+LIBS=$(shell sdl2-config --libs)
+
+run: ${PROJ}.exe
+	./${PROJ}.exe
+
+${PROJ}.exe: ${PROJ}.cpp
+	g++ ${FLAGS} $< -o $@ ${LIBS}
+
+clean: 
+	del *.exe
