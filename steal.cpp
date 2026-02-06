@@ -1,21 +1,8 @@
 #include <iostream>
 #include <SDL2/SDL.h>
+#include "Player.hpp"
 
 using namespace std;
-
-struct Player {
-    bool moveLeft = false;
-    bool moveRight = false;
-    int direction() {
-        if (moveRight == moveLeft) //SOCD or nothing
-            return 0;
-        if (moveRight) return 1;
-        /* if (moveLeft) */ return -1;
-    }
-    SDL_Point position = {0, 0};
-    SDL_Point velocity = {0, 0};
-    int speed = 10;
-};
 
 int error(string s) {
     cerr << s << "! SDL Error: " << SDL_GetError() << endl;
@@ -44,9 +31,6 @@ void cleanup(SDL_Window* &window, SDL_Renderer* &renderer) {
 }
 
 int main(int argc, char* args[]) {
-    cout << "Arg[0] " << args[0] << endl;
-    cout << "Arg[1] " << args[1] << endl;
-
     SDL_Window* window;
     SDL_Renderer* renderer;
     SDL_Event event;
@@ -59,8 +43,8 @@ int main(int argc, char* args[]) {
     if (surface == NULL) return error("Could not read image.bmp file");
     SDL_Texture* character = SDL_CreateTextureFromSurface(renderer, surface);
     if (character == NULL) return error("Failed to create character texture");
-    SDL_Rect src; src.x = 0; src.y = 0; src.w = 32; src.h = 32;
-    SDL_Rect dst; dst.x = 0; dst.y = 0; dst.w = src.w; dst.h = src.h;
+    SDL_Rect src = {0, 0, 32, 32};
+    SDL_Rect dst = {0, 0, src.w, src.h};
 
     // Main loop
     bool running = true;
@@ -71,18 +55,18 @@ int main(int argc, char* args[]) {
                 break;
             }
             SDL_Keycode key = event.key.keysym.sym;
-            if (event.type == SDL_KEYDOWN) {
-                if (key == SDLK_a)
-                    player.moveLeft = true;
-                else if (key == SDLK_d)
-                    player.moveRight = true;
-                else if (key == SDLK_w)
-                    player.velocity.y -= 15;
+            if (event.type == SDL_KEYDOWN && event.key.repeat == 0) {
+                if (key == SDLK_a || key == SDLK_LEFT)
+                    player.MoveLeft = true;
+                else if (key == SDLK_d || key == SDLK_RIGHT)
+                    player.MoveRight = true;
+                else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE)
+                    player.Jump();
             } else if (event.type == SDL_KEYUP) {
-                if (key == SDLK_a)
-                    player.moveLeft = false;
-                else if (key == SDLK_d)
-                    player.moveRight = false;
+                if (key == SDLK_a || key == SDLK_LEFT)
+                    player.MoveLeft = false;
+                else if (key == SDLK_d || key == SDLK_RIGHT)
+                    player.MoveRight = false;
             }
         }
 
@@ -90,26 +74,10 @@ int main(int argc, char* args[]) {
 
         SDL_SetRenderDrawColor(renderer, 150, 0, 0, 0xFF);   
 
-        player.velocity.x += player.direction();
-        if (player.velocity.x > player.speed) player.velocity.x = player.speed;
-        if (player.velocity.x < -player.speed) player.velocity.x = -player.speed;
-        player.velocity.y += 1;
+        player.Move(1.0/60.0);
+        dst.x = player.Position.x;
+        dst.y = player.Position.y;
 
-        dst.x += player.velocity.x;
-        dst.y += player.velocity.y;
-
-        if (dst.x < 0) {
-            dst.x = 0; 
-            player.velocity.x = 0;
-        } if (dst.x > 640 - 32) {
-            dst.x = 640 - 32;
-            player.velocity.x = 0;
-        }
-        if (dst.y > 480 - 32) {
-            dst.y = 480 - 32;
-            if (player.velocity.y > 0)
-                player.velocity.y = 0;
-        }
         SDL_RenderCopy(renderer, character, &src, &dst);
 
         // Present renderer
