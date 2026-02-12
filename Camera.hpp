@@ -74,7 +74,7 @@ public:
     // Delay in seconds before flipping look ahead direction
     void setTurnDelay(float seconds) {turnDelay = seconds;}
 
-    // How fast the camera returns to center based on player's speed
+    // How fast look ahead returns to center when desired look ahead is 0
     void setRecenterSmooth(float speed) {recenterSmooth = speed;}
 
     // How fast the camera fully looks ahead

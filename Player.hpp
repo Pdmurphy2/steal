@@ -47,7 +47,7 @@ private:
     }
 
 public:
-    void Move(float delta, int worldWidth, int worldHeight) {
+    void Move(float delta, int worldWidth, int worldHeight) { // Added world bound args
         //Move velocity towards where the player wants to go
         Velocity.x = Vector2(Velocity.x, 0).Lerp(MovementDirection() * MAX_SPEED, delta).x;
         Velocity.x = Vector2(Velocity.x, 0).MoveTowards(MovementDirection() * MAX_SPEED, delta * ACCELERATION).x;
