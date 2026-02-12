@@ -9,6 +9,8 @@ public:
     Vector2 Position = {0, 0};
     Vector2 Velocity = {0, 0};
 
+    float getMaxSpeed() const {return MAX_SPEED;} // Get max speed for camera
+
 private:
     const float MAX_SPEED = 400;
     const float ACCELERATION = 1200;
@@ -45,7 +47,7 @@ private:
     }
 
 public:
-    void Move(float delta) {
+    void Move(float delta, int worldWidth, int worldHeight) {
         //Move velocity towards where the player wants to go
         Velocity.x = Vector2(Velocity.x, 0).Lerp(MovementDirection() * MAX_SPEED, delta).x;
         Velocity.x = Vector2(Velocity.x, 0).MoveTowards(MovementDirection() * MAX_SPEED, delta * ACCELERATION).x;
@@ -56,10 +58,10 @@ public:
         //Apply velocity
         Position += Velocity * delta;
 
-        Grounded = (Position.y >= 480 - 32);
+        Grounded = (Position.y >= worldHeight - 32);
 
         ClampSpeed();
-        ClampPosition(640 - 32, 480 - 32);
+        ClampPosition(worldWidth - 32, worldHeight - 32);
     }
     void Jump() {
         if (Grounded)

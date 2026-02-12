@@ -1,8 +1,15 @@
 #include <iostream>
 #include <SDL2/SDL.h>
 #include "Player.hpp"
+#include "Camera.hpp"
 
 using namespace std;
+
+const int SCREEN_W = 640;
+const int SCREEN_H = 480;
+
+const int LEVEL_W = 3000;
+const int LEVEL_H = 480;
 
 int error(string s) {
     cerr << s << "! SDL Error: " << SDL_GetError() << endl;
@@ -39,12 +46,27 @@ int main(int argc, char* args[]) {
     if (init(window, renderer, 640, 480) != 0)
         return -1;
 
+    Camera cam(SCREEN_W, SCREEN_H); // Camera screen size (pixels)
+    cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level (pixels)
+    cam.setMaxSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
+
     SDL_Surface* surface = SDL_LoadBMP("image.bmp");
     if (surface == NULL) return error("Could not read image.bmp file");
     SDL_Texture* character = SDL_CreateTextureFromSurface(renderer, surface);
+    SDL_FreeSurface(surface);
     if (character == NULL) return error("Failed to create character texture");
     SDL_Rect src = {0, 0, 32, 32};
     SDL_Rect dst = {0, 0, src.w, src.h};
+
+    // Blocks to show that side scrolling works
+    SDL_Rect blocksWorld[] = {
+        { 200,  400, 80, 40 },
+        { 500,  360, 80, 80 },
+        { 900,  420, 120, 20 },
+        { 1400, 340, 160, 100 },
+        { 2200, 410,  90, 30 },
+        { 2700, 320, 200, 120 },
+    };
 
     // Main loop
     bool running = true;
@@ -68,15 +90,36 @@ int main(int argc, char* args[]) {
                 else if (key == SDLK_d || key == SDLK_RIGHT)
                     player.MoveRight = false;
             }
-        }
+        }   
 
+        player.Move((1.0/60.0), LEVEL_W, LEVEL_H);
+        cam.update(player.Position.x + 16.0f, player.Velocity.x, 1.0/60.0); // + 16.0f is to account for player's 32 width
+
+        SDL_SetRenderDrawColor(renderer, 150, 0, 0, 0xFF);
         SDL_RenderClear(renderer);
 
-        SDL_SetRenderDrawColor(renderer, 150, 0, 0, 0xFF);   
+        // Draw blocks in the level
+        SDL_SetRenderDrawColor(renderer, 160, 160, 170, 255);
+        for (const auto &blockWorldRect : blocksWorld) {
+            // Convert block from world space to screen space using the cam.apply()
+            SDL_Rect blockScreenRect = cam.apply(blockWorldRect);
 
-        player.Move(1.0/60.0);
-        dst.x = player.Position.x;
-        dst.y = player.Position.y;
+            // Skip drawing if the block is fully off screen
+            if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
+
+            // Draw block
+            SDL_RenderFillRect(renderer, &blockScreenRect);
+
+            // Draw a black outline on edges
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_RenderDrawRect(renderer, &blockScreenRect);
+
+            // Reset fill color for the next block
+            SDL_SetRenderDrawColor(renderer, 160, 160, 170, 255);
+        }
+
+        dst.x = cam.applyX(player.Position.x);//player.Position.x;
+        dst.y = (int)player.Position.y;//player.Position.y;
 
         SDL_RenderCopy(renderer, character, &src, &dst);
 
@@ -85,6 +128,7 @@ int main(int argc, char* args[]) {
         SDL_Delay(1000/60); //ms per second / frames per second = ms per frame
     }
 
+    SDL_DestroyTexture(character);
     cleanup(window, renderer);
 
     return 0;
