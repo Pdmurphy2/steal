@@ -1,21 +1,16 @@
 #pragma once
 #include "Math.hpp"
+#include "RigidBody.hpp"
 
 class Player {
 public:
     bool MoveLeft = false;
     bool MoveRight = false;
-    bool Grounded = false;
-    Vector2 Position = {0, 0};
-    Vector2 Velocity = {0, 0};
-
-    float getMaxSpeed() const {return MAX_SPEED;} // Get max speed for camera
-
+    RigidBody* Body = new RigidBody({0, 0}, 32.0, 32.0);
 private:
     const float MAX_SPEED = 400;
     const float ACCELERATION = 1200;
     const float JUMP_FORCE = 300;
-    Vector2 surfaceNormal = {0, -1};
 
     Vector2 MovementDirection() {
         //If SOCD or no input: don't move
@@ -27,44 +22,28 @@ private:
     }
 
     void ClampSpeed() {
-        if (Velocity.x > MAX_SPEED) Velocity.x = MAX_SPEED;
-        if (Velocity.x < -MAX_SPEED) Velocity.x = -MAX_SPEED;
-    }
-
-    void ClampPosition(int MaxX, int MaxY) {
-        if (Position.x < 0) {
-            Position.x = 0; 
-            Velocity.x = 0;
-        } if (Position.x > MaxX) {
-            Position.x = MaxX;
-            Velocity.x = 0;
-        }
-        if (Position.y > MaxY) {
-            Position.y = MaxY;
-            if (Velocity.y > 0)
-                Velocity.y = 0;
-        }
+        if (Body->Velocity.x > MAX_SPEED) Body->Velocity.x = MAX_SPEED;
+        if (Body->Velocity.x < -MAX_SPEED) Body->Velocity.x = -MAX_SPEED;
     }
 
 public:
-    void Move(float delta, int worldWidth, int worldHeight) { // Added world bound args
+    float getMaxSpeed() const {return MAX_SPEED;} // Get max speed for camera
+
+    void Move(float delta) {
         //Move velocity towards where the player wants to go
-        Velocity.x = Vector2(Velocity.x, 0).Lerp(MovementDirection() * MAX_SPEED, delta).x;
-        Velocity.x = Vector2(Velocity.x, 0).MoveTowards(MovementDirection() * MAX_SPEED, delta * ACCELERATION).x;
+        Body->Velocity.x = Vector2(Body->Velocity.x, 0).Lerp(MovementDirection() * MAX_SPEED, delta).x;
+        Body->Velocity.x = Vector2(Body->Velocity.x, 0).MoveTowards(MovementDirection() * MAX_SPEED, delta * ACCELERATION).x;
 
         //Apply gravity
-        Velocity.y += 1000.0f * delta; 
-        
-        //Apply velocity
-        Position += Velocity * delta;
-
-        Grounded = (Position.y >= worldHeight - 32);
+        Body->Velocity.y += 1000.0f * delta; 
 
         ClampSpeed();
-        ClampPosition(worldWidth - 32, worldHeight - 32);
+
+        Body->Update(delta);
     }
+
     void Jump() {
-        if (Grounded)
-            Velocity += surfaceNormal * JUMP_FORCE;
+        if (Body->Grounded)
+            Body->Velocity += Vector2(0, -1) * JUMP_FORCE;
     }
 };

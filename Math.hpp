@@ -44,6 +44,9 @@ struct Vector2 {
             *this += toMove;
         return *this;
     }
+    bool Equals(Vector2 other) {
+        return x == other.x && y == other.y;
+    }
 
     //Operator overrides
     Vector2 operator*(const Vector2& other) const {
@@ -88,7 +91,14 @@ struct Vector2 {
         *this = *this - other;
         return *this;
     }
+
+    friend std::ostream& operator<<(std::ostream& os, const Vector2& vect);
 };
+
+std::ostream& operator<<(std::ostream& os, const Vector2& vect) {
+    os << "{" << vect.x << ", " << vect.y << "}";
+    return os;
+}
 
 struct Point {
     int x;

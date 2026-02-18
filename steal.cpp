@@ -2,6 +2,7 @@
 #include <SDL2/SDL.h>
 #include "Player.hpp"
 #include "Camera.hpp"
+#include "RigidBody.hpp"
 
 using namespace std;
 
@@ -10,7 +11,6 @@ const int LEVEL_H = 480;
 
 const int SCREEN_W = 640;
 const int SCREEN_H = 480;
-
 
 int error(string s) {
     cerr << s << "! SDL Error: " << SDL_GetError() << endl;
@@ -43,6 +43,10 @@ int main(int argc, char* args[]) {
     SDL_Renderer* renderer;
     SDL_Event event;
     Player player;
+    RigidBody box = RigidBody({200, 390}, 80, 40, true);
+    RigidBody floor = RigidBody({0, LEVEL_H - 10}, LEVEL_W, 10, true);
+    RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true);
+    RigidBody rightWall = RigidBody({LEVEL_W - 10, 0}, 10, LEVEL_H, true);
 
     if (init(window, renderer, 640, 480) != 0)
         return -1;
@@ -61,12 +65,15 @@ int main(int argc, char* args[]) {
 
     // Blocks to show that side scrolling works
     SDL_Rect blocksWorld[] = {
-        { 200,  400, 80, 40 },
+        { 200,  390, 80, 40 },
         { 500,  360, 80, 80 },
         { 900,  420, 120, 20 },
         { 1400, 340, 160, 100 },
         { 2200, 410,  90, 30 },
         { 2700, 320, 200, 120 },
+        { 0, LEVEL_H - 10, LEVEL_W, 10}, //floor
+        { 0, 0, 10, LEVEL_H}, //left wall
+        { LEVEL_W - 10, 0, 10, LEVEL_H}, //right wall
     };
 
     // Main loop
@@ -93,8 +100,8 @@ int main(int argc, char* args[]) {
             }
         }   
 
-        player.Move((1.0/60.0), LEVEL_W, LEVEL_H);
-        cam.update(player.Position.x + 16.0f, player.Velocity.x, 1.0/60.0); // + 16.0f is to account for player's 32 width
+        player.Move((1.0/60.0));
+        cam.update(player.Body->Position.x + 16.0f, player.Body->Velocity.x, 1.0/60.0); // + 16.0f is to account for player's 32 width
 
         SDL_SetRenderDrawColor(renderer, 150, 0, 0, 0xFF);
         SDL_RenderClear(renderer);
@@ -119,8 +126,8 @@ int main(int argc, char* args[]) {
             SDL_SetRenderDrawColor(renderer, 160, 160, 170, 255);
         }
 
-        dst.x = cam.applyX(player.Position.x);//player.Position.x;
-        dst.y = (int)player.Position.y;//player.Position.y;
+        dst.x = cam.applyX(player.Body->Position.x);//player.Position.x;
+        dst.y = (int)player.Body->Position.y;//player.Position.y;
 
         SDL_RenderCopy(renderer, character, &src, &dst);
 
