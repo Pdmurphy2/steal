@@ -1,6 +1,7 @@
 #pragma once
 #include "Math.hpp"
 #include "RigidBody.hpp"
+#include <SDL2/SDL.h>
 
 class Player {
 public:
@@ -12,38 +13,12 @@ private:
     const float ACCELERATION = 1200;
     const float JUMP_FORCE = 300;
 
-    Vector2 MovementDirection() {
-        //If SOCD or no input: don't move
-        if (MoveRight == MoveLeft) 
-            return {0, 0};
-        if (MoveRight) return {1, 0};
-        if (MoveLeft) return {-1, 0};
-        return {0, 0};
-    }
-
-    void ClampSpeed() {
-        if (Body->Velocity.x > MAX_SPEED) Body->Velocity.x = MAX_SPEED;
-        if (Body->Velocity.x < -MAX_SPEED) Body->Velocity.x = -MAX_SPEED;
-    }
+    Vector2 MovementDirection();
+    void ClampSpeed();
 
 public:
-    float getMaxSpeed() const {return MAX_SPEED;} // Get max speed for camera
-
-    void Move(float delta) {
-        //Move velocity towards where the player wants to go
-        Body->Velocity.x = Vector2(Body->Velocity.x, 0).Lerp(MovementDirection() * MAX_SPEED, delta).x;
-        Body->Velocity.x = Vector2(Body->Velocity.x, 0).MoveTowards(MovementDirection() * MAX_SPEED, delta * ACCELERATION).x;
-
-        //Apply gravity
-        Body->Velocity.y += 1000.0f * delta; 
-
-        ClampSpeed();
-
-        Body->Update(delta);
-    }
-
-    void Jump() {
-        if (Body->Grounded)
-            Body->Velocity += Vector2(0, -1) * JUMP_FORCE;
-    }
+    float getMaxSpeed() const;
+    void Input(SDL_Event event);
+    void Move(float delta);
+    void Jump();
 };

@@ -2,14 +2,11 @@
 #include <vector>
 #include "RigidBody.hpp"
 
-class Physics;
-class RigidBody;
-
 //Engine singleton
 class Physics{
 public:
-    Physics() {}
-
+    Physics();
+    
     // Delete copy constructor and assignment operator to prevent duplication
     Physics(const Physics&) = delete;
     Physics& operator=(const Physics&) = delete;
@@ -18,14 +15,10 @@ public:
     Physics(Physics&&) = delete;
     Physics& operator=(Physics&&) = delete;
 
-    static Physics& GetInstance() {
-        static Physics instance; 
-        return instance;
-    }
-
-    void AddRigidBody(RigidBody* object) {
-        Objects.push_back(object);
-    }
+    static Physics& GetInstance();
 
     std::vector<RigidBody*> Objects;
+
+    void AddRigidBody(RigidBody* object);
+    void Update(float delta);
 };

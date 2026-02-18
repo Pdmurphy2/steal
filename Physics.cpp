@@ -1,0 +1,23 @@
+#pragma once
+#include <vector>
+#include "Physics.hpp"
+#include "RigidBody.hpp"
+
+Physics::Physics() {}
+
+Physics& Physics::GetInstance() {
+    static Physics instance; 
+    return instance;
+}
+
+void Physics::AddRigidBody(RigidBody* object) {
+    Objects.push_back(object);
+}
+
+void Physics::Update(float delta) {
+    for (RigidBody* rbp : Objects) {
+        if (!rbp->Static) {
+            rbp->Update(delta);
+        }
+    }
+}

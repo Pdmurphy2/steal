@@ -3,6 +3,7 @@
 #include "Player.hpp"
 #include "Camera.hpp"
 #include "RigidBody.hpp"
+#include "Physics.hpp"
 
 using namespace std;
 
@@ -47,6 +48,9 @@ int main(int argc, char* args[]) {
     RigidBody floor = RigidBody({0, LEVEL_H - 10}, LEVEL_W, 10, true);
     RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true);
     RigidBody rightWall = RigidBody({LEVEL_W - 10, 0}, 10, LEVEL_H, true);
+    RigidBody MetalObjects[] = {
+        RigidBody({100, 0}, 25, 25),
+    };
 
     if (init(window, renderer, 640, 480) != 0)
         return -1;
@@ -84,22 +88,10 @@ int main(int argc, char* args[]) {
                 running = false;
                 break;
             }
-            SDL_Keycode key = event.key.keysym.sym;
-            if (event.type == SDL_KEYDOWN && event.key.repeat == 0) {
-                if (key == SDLK_a || key == SDLK_LEFT)
-                    player.MoveLeft = true;
-                else if (key == SDLK_d || key == SDLK_RIGHT)
-                    player.MoveRight = true;
-                else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE)
-                    player.Jump();
-            } else if (event.type == SDL_KEYUP) {
-                if (key == SDLK_a || key == SDLK_LEFT)
-                    player.MoveLeft = false;
-                else if (key == SDLK_d || key == SDLK_RIGHT)
-                    player.MoveRight = false;
-            }
-        }   
+            player.Input(event);
+        }
 
+        Physics::GetInstance().Update(1.0/60.0);
         player.Move((1.0/60.0));
         cam.update(player.Body->Position.x + 16.0f, player.Body->Velocity.x, 1.0/60.0); // + 16.0f is to account for player's 32 width
 
@@ -107,27 +99,40 @@ int main(int argc, char* args[]) {
         SDL_RenderClear(renderer);
 
         // Draw blocks in the level
-        SDL_SetRenderDrawColor(renderer, 160, 160, 170, 255);
         for (const auto &blockWorldRect : blocksWorld) {
             // Convert block from world space to screen space using the cam.apply()
             SDL_Rect blockScreenRect = cam.apply(blockWorldRect);
-
+            
             // Skip drawing if the block is fully off screen
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
-
-            // Draw block
+            
+            // Reset fill color for the block
+            SDL_SetRenderDrawColor(renderer, 160, 160, 170, 255);
             SDL_RenderFillRect(renderer, &blockScreenRect);
 
             // Draw a black outline on edges
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
             SDL_RenderDrawRect(renderer, &blockScreenRect);
-
-            // Reset fill color for the next block
+        }
+        // Draw metal objects
+        for (RigidBody rb : MetalObjects) {
+            // Convert block from world space to screen space using the cam.apply()
+            SDL_Rect blockScreenRect = cam.apply(rb.GetRect());
+            
+            // Skip drawing if the block is fully off screen
+            if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
+            
+            // Reset fill color for the block
             SDL_SetRenderDrawColor(renderer, 160, 160, 170, 255);
+            SDL_RenderFillRect(renderer, &blockScreenRect);
+
+            // Draw a black outline on edges
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_RenderDrawRect(renderer, &blockScreenRect);
         }
 
-        dst.x = cam.applyX(player.Body->Position.x);//player.Position.x;
-        dst.y = (int)player.Body->Position.y;//player.Position.y;
+        dst.x = cam.applyX(player.Body->Position.x);
+        dst.y = (int)player.Body->Position.y;
 
         SDL_RenderCopy(renderer, character, &src, &dst);
 
