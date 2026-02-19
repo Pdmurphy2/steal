@@ -1,6 +1,7 @@
 #pragma once
 #include "Math.hpp"
 #include "RigidBody.hpp"
+#include "Buffer.hpp"
 #include <SDL2/SDL.h>
 
 class Player {
@@ -9,6 +10,8 @@ public:
     bool MoveRight = false;
     bool MetalPush = false;
     bool MetalPull = false;
+    Buffer Grounded = Buffer(7);
+    Buffer Jumping = Buffer(7);
     RigidBody* Body = new RigidBody({0, 0}, 32.0, 32.0, false, false);
 
 private:

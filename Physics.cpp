@@ -19,6 +19,7 @@ void Physics::AddMetalObject(RigidBody* object) {
 }
 
 void Physics::Update(float delta) {
+    frame++;
     for (RigidBody* rbp : Objects) {
         if (!rbp->Static) {
             rbp->Update(delta);

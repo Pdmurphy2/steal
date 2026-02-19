@@ -80,14 +80,26 @@ void Player::Update(float delta) {
         //Add the opposite force to the player times some multiple for fun
         Body->AddForce(-forceApplied);
     }
+
+    //Start grounded buffer if grounded (for coyote time)
+    if (Body->Grounded)
+        Grounded.Set(true);
+
+    //If grounded and jump buffers are active
+    if (Jumping.Get() && Grounded.Get()) {
+        //Disable buffers
+        Grounded.Set(false);
+        Jumping.Set(false);
+
+        Body->Velocity += Vector2(0, -1) * JUMP_FORCE;
+
+        //If the floor can move, push it back
+        if (Body->Floor != nullptr && !Body->Floor->Static)
+            Body->Floor->AddForce(Vector2(0, 1) * JUMP_FORCE);
+    }
 }
 
 void Player::Jump() {
-    if (!Body->Grounded) return;
-
-    Body->Velocity += Vector2(0, -1) * JUMP_FORCE;
-
-    //If the floor can move, push it back
-    if (Body->Floor != nullptr && !Body->Floor->Static)
-        Body->Floor->AddForce(Vector2(0, 1) * JUMP_FORCE);
+    //Start the jump buffer
+    Jumping.Set(true);
 }

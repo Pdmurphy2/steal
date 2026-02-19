@@ -19,6 +19,7 @@ public:
 
     std::vector<RigidBody*> Objects;
     std::vector<RigidBody*> MetalObjects;
+    long int frame = 0;
 
     void AddRigidBody(RigidBody* object);
     void AddMetalObject(RigidBody* object);
