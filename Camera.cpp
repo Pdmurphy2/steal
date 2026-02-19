@@ -113,16 +113,14 @@ void Camera::update(float targetX, float targetVx, float dt) {
 
 // Converts world rect coordinates to camera screen by subtracting camera int(x)
 SDL_Rect Camera::apply(const SDL_Rect& worldRect) const {
-    SDL_Rect screen_rect =  worldRect;
-    int cam_x = cameraIntX();
-    screen_rect.x -= cam_x;
-    return screen_rect;
+    SDL_Rect screenRect = worldRect;
+    screenRect.x = (int)round((float)worldRect.x - x);
+    return screenRect;
 }
 
 // Converts world x coordinates to camera screen by subtracting camera int(x)
 int Camera::applyX(float worldX) const {
-    int cam_x = cameraIntX();
-    return (int)floor(worldX) - cam_x;
+    return (int)round(worldX - x);
 }
 
 // Helper to get half screen width
