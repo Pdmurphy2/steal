@@ -5,13 +5,16 @@
 #include <algorithm>
 #include <SDL2/SDL.h>
 
-RigidBody::RigidBody(Vector2 position, float width, float height, bool _static) {
+RigidBody::RigidBody(Vector2 position, float width, float height, bool _static, bool metal) {
     Width = width;
     Height = height;
     Position = position;
     Static = _static;
     Physics::GetInstance().AddRigidBody(this);
+    if (metal)
+        Physics::GetInstance().AddMetalObject(this);
 }
+
 bool RigidBody::operator==(RigidBody& other) {
     return this == &other;
 }
@@ -51,15 +54,18 @@ Vector2 RigidBody::GetNormal(RigidBody other) {
     return {0, 1};
 }
 
+void RigidBody::AddForce(Vector2 Force) {
+    //Add force to velocity. Not physically accurate.
+    Velocity += Force;
+}
+
 void RigidBody::Update(float delta) {
     //Apply gravity
     Velocity.y += 1000.0f * delta; 
 
-    //Apply velocity
-    Position += Velocity * delta;
-
     //Check collision
     Grounded = false;
+    Floor = nullptr;
     for (RigidBody* prb : Physics::GetInstance().Objects) {
         if (prb == this) continue;
         if (IsColliding(*prb)) {
@@ -69,6 +75,7 @@ void RigidBody::Update(float delta) {
                 //if normal is upwards
                 if (normal.Equals({0, -1})) {
                     Grounded = true;
+                    Floor = prb;
                     if (Velocity.y > 0) Velocity.y = 0;
                     Position = {Position.x, prb->Position.y - Height};
                 }
@@ -88,8 +95,19 @@ void RigidBody::Update(float delta) {
                     Position = {prb->Position.x - Width, Position.y};
                 }
             }
-        }
+
+            //If the other object is not static: push them away
+            if (!prb->Static)
+                prb->AddForce(-normal * PUSH_FORCE * delta);
+        }    
     }
+
+    //If grounded: apply friction
+    if (Grounded)
+        Velocity = Velocity.Lerp({0, 0}, delta * FRICTION);
+
+    //Apply velocity
+    Position += Velocity * delta;
 }
 
 SDL_Rect RigidBody::GetRect() {

@@ -7,11 +7,15 @@ class Player {
 public:
     bool MoveLeft = false;
     bool MoveRight = false;
-    RigidBody* Body = new RigidBody({0, 0}, 32.0, 32.0);
+    bool MetalPush = false;
+    bool MetalPull = false;
+    RigidBody* Body = new RigidBody({0, 0}, 32.0, 32.0, false, false);
+
 private:
-    const float MAX_SPEED = 400;
-    const float ACCELERATION = 1200;
-    const float JUMP_FORCE = 300;
+    const float MAX_SPEED = 400.0;
+    const float ACCELERATION = 1200.0;
+    const float JUMP_FORCE = 300.0;
+    const float PUSH_FORCE = 80000.0;
 
     Vector2 MovementDirection();
     void ClampSpeed();
@@ -19,6 +23,6 @@ private:
 public:
     float getMaxSpeed() const;
     void Input(SDL_Event event);
-    void Move(float delta);
+    void Update(float delta);
     void Jump();
 };

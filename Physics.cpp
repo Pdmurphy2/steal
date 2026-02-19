@@ -14,6 +14,10 @@ void Physics::AddRigidBody(RigidBody* object) {
     Objects.push_back(object);
 }
 
+void Physics::AddMetalObject(RigidBody* object) {
+    MetalObjects.push_back(object);
+}
+
 void Physics::Update(float delta) {
     for (RigidBody* rbp : Objects) {
         if (!rbp->Static) {

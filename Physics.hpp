@@ -18,7 +18,9 @@ public:
     static Physics& GetInstance();
 
     std::vector<RigidBody*> Objects;
+    std::vector<RigidBody*> MetalObjects;
 
     void AddRigidBody(RigidBody* object);
+    void AddMetalObject(RigidBody* object);
     void Update(float delta);
 };

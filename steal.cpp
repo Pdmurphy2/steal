@@ -44,12 +44,13 @@ int main(int argc, char* args[]) {
     SDL_Renderer* renderer;
     SDL_Event event;
     Player player;
-    RigidBody box = RigidBody({200, 390}, 80, 40, true);
-    RigidBody floor = RigidBody({0, LEVEL_H - 10}, LEVEL_W, 10, true);
-    RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true);
-    RigidBody rightWall = RigidBody({LEVEL_W - 10, 0}, 10, LEVEL_H, true);
+    RigidBody box = RigidBody({200, 390}, 80, 40, true, false);
+    RigidBody floor = RigidBody({0, LEVEL_H - 10}, LEVEL_W, 10, true, false);
+    RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true, false);
+    RigidBody rightWall = RigidBody({LEVEL_W - 10, 0}, 10, LEVEL_H, true, false);
     RigidBody MetalObjects[] = {
-        RigidBody({100, 0}, 25, 25),
+        RigidBody({100, 0}, 25, 25, false, true), //Can
+        RigidBody({450, 300}, 10, 10, true, true) //Post
     };
 
     if (init(window, renderer, 640, 480) != 0)
@@ -92,7 +93,7 @@ int main(int argc, char* args[]) {
         }
 
         Physics::GetInstance().Update(1.0/60.0);
-        player.Move((1.0/60.0));
+        player.Update(1.0/60.0);
         cam.update(player.Body->Position.x + 16.0f, player.Body->Velocity.x, 1.0/60.0); // + 16.0f is to account for player's 32 width
 
         SDL_SetRenderDrawColor(renderer, 150, 0, 0, 0xFF);
@@ -123,7 +124,7 @@ int main(int argc, char* args[]) {
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
             
             // Reset fill color for the block
-            SDL_SetRenderDrawColor(renderer, 160, 160, 170, 255);
+            SDL_SetRenderDrawColor(renderer, 55, 55, 55, 255);
             SDL_RenderFillRect(renderer, &blockScreenRect);
 
             // Draw a black outline on edges
