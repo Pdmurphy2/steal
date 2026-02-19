@@ -60,7 +60,7 @@ int main(int argc, char* args[]) {
     cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level (pixels)
     cam.setMaxSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
 
-    SDL_Surface* surface = SDL_LoadBMP("image.bmp");
+    SDL_Surface* surface = SDL_LoadBMP("Player_with_magnet.bmp");
     if (surface == NULL) return error("Could not read image.bmp file");
     SDL_Texture* character = SDL_CreateTextureFromSurface(renderer, surface);
     SDL_FreeSurface(surface);

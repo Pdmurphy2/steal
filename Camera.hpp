@@ -73,11 +73,17 @@ public:
     // Update camera
     void update(float targetX, float targetVx, float dt);
 
-    // Converts world rect coordinates to camera screen by subtracting camera int(x)
-    SDL_Rect apply(const SDL_Rect& worldRect) const;
+    // Converts world rect coordinates to camera screen and snaps to nearest pixel
+    SDL_Rect apply(const SDL_Rect& worldRect) const {
+        SDL_Rect screenRect = worldRect;
+        screenRect.x = (int)round((float)worldRect.x - x);
+        return screenRect;
+    }
 
-    // Converts world x coordinates to camera screen by subtracting camera int(x)
-    int applyX(float worldX) const;
+    // Converts world x coordinate to camera screen and snaps to nearest pixel
+    int applyX(float worldX) const {
+        return (int)round(worldX - x);
+    }
 
 private:
     
@@ -106,9 +112,12 @@ private:
     // Largest camera X so screen's right edge doesn't go pass world's edge
     float maxCameraX() const;
 
+<<<<<<< HEAD
     // Camera X as an int rounded down
     int cameraIntX() const;
 
+=======
+>>>>>>> c415494072d190c0fb36fb3c0f7c6da03b4707cc
     // Clamp camera X to world bounds
     void clampToWorldBounds();
 
