@@ -1,4 +1,3 @@
-#pragma once
 #include <vector>
 #include "Physics.hpp"
 #include "RigidBody.hpp"

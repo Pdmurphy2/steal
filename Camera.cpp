@@ -1,4 +1,3 @@
-#pragma once
 #include <algorithm>
 #include <cmath>
 #include <SDL2/SDL.h>

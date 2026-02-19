@@ -1,4 +1,3 @@
-#pragma once
 #include "Math.hpp"
 #include "Physics.hpp"
 #include "RigidBody.hpp"
@@ -111,5 +110,5 @@ void RigidBody::Update(float delta) {
 }
 
 SDL_Rect RigidBody::GetRect() {
-    return {Position.x, Position.y, Width, Height};
+    return {(int)Position.x, (int)Position.y, (int)Width, (int)Height};
 }
