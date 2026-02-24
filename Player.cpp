@@ -8,7 +8,7 @@
 #include <string>
 
 Player::Player(std::string filename, SDL_Renderer* renderer) : Character(renderer, filename) {
-    Body = new RigidBody({0, 0}, Character.Size().x, Character.Size().y, false, false);
+    Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false, false);
 }
 
 Vector2 Player::MovementDirection() {

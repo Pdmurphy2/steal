@@ -5,14 +5,9 @@
 #include "RigidBody.hpp"
 #include "Physics.hpp"
 #include "ArrowIndicator.hpp"
+#include "Global.h"
 
 using namespace std;
-
-const int LEVEL_W = 3000;
-const int LEVEL_H = 480;
-
-const int SCREEN_W = 640;
-const int SCREEN_H = 480;
 
 int error(string s) {
     cerr << s << "! SDL Error: " << SDL_GetError() << endl;
