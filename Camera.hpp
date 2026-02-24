@@ -10,6 +10,7 @@ References:
     - Study Plan Dev: https://www.studyplan.dev/sdl2/sdl2-cameras 
     - GameMaker Community: https://forum.gamemaker.io/index.php?threads%2Fmake-camera-lookahead-smooth.120473%2F& 
     - Math for Game Programmers: Juicing Your Cameras With Math: https://www.youtube.com/watch?app=desktop&v=tu-Qe66AvtY 
+    - SDL2 Wiki: https://wiki.libsdl.org/SDL2/FrontPage
 */
 
 #pragma once

@@ -4,6 +4,7 @@
 #include "Camera.hpp"
 #include "RigidBody.hpp"
 #include "Physics.hpp"
+#include "ArrowIndicator.hpp"
 
 using namespace std;
 
@@ -59,8 +60,9 @@ int main(int argc, char* args[]) {
     Camera cam(SCREEN_W, SCREEN_H); // Camera screen size (pixels)
     cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level (pixels)
     cam.setMaxSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
+    ArrowIndicator arrowIndicator;
 
-    SDL_Surface* surface = SDL_LoadBMP("Player_with_magnet.bmp");
+    SDL_Surface* surface = SDL_LoadBMP("player.bmp");
     if (surface == NULL) return error("Could not read image.bmp file");
     SDL_Texture* character = SDL_CreateTextureFromSurface(renderer, surface);
     SDL_FreeSurface(surface);
@@ -131,6 +133,8 @@ int main(int argc, char* args[]) {
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
             SDL_RenderDrawRect(renderer, &blockScreenRect);
         }
+
+        arrowIndicator.DrawMagnetArrows(renderer, cam, player, Physics::GetInstance().MetalObjects);
 
         dst.x = cam.applyX(player.Body->Position.x);
         dst.y = (int)player.Body->Position.y;
