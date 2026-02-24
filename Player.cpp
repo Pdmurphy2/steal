@@ -95,6 +95,7 @@ void Player::Update(float delta) {
     if (Jumping.Get() && Grounded.Get()) {
         //Disable buffers
         Grounded.Set(false);
+        Body->Grounded = false;
         Jumping.Set(false);
 
         Body->Velocity += Vector2(0, -1) * JUMP_FORCE;
