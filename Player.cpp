@@ -1,8 +1,14 @@
 #include "Math.hpp"
 #include "Physics.hpp"
 #include "RigidBody.hpp"
-#include <SDL2/SDL.h>
 #include "Player.hpp"
+#include "Camera.hpp"
+#include "Sprite.hpp"
+#include <SDL2/SDL.h>
+
+Player::Player(SDL_Renderer* renderer) : Character(renderer, "image.bmp") {
+    Body = new RigidBody({0, 0}, Character.Size().x, Character.Size().y, false, false);
+}
 
 Vector2 Player::MovementDirection() {
     //If SOCD or no input: don't move
@@ -96,6 +102,11 @@ void Player::Update(float delta) {
         if (Body->Floor != nullptr && !Body->Floor->Static)
             Body->Floor->AddForce(Vector2(0, 1) * JUMP_FORCE);
     }
+}
+
+void Player::Draw(Camera* cam) {
+    Character.Move(cam->applyX(Body->Position.x), (int)Body->Position.y);
+    Character.Draw();
 }
 
 void Player::Jump() {

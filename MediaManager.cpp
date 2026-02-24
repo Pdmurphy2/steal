@@ -1,6 +1,7 @@
 #include <map>
 #include <string>
 #include <SDL2/SDL.h>
+#include <iostream>
 #include "MediaManager.hpp"
 
 MediaManager::MediaManager() {
@@ -16,11 +17,17 @@ SDL_Texture* MediaManager::Read(SDL_Renderer* renderer, std::string fileName, in
     //If the image has not already been added
     if (images.find(fileName)==images.end()) {
         SDL_Surface* bitmap = SDL_LoadBMP(fileName.c_str());
-        if (bitmap==NULL) throw "Could not read image.bmp file";
+        if (!bitmap) {
+            std::cerr << SDL_GetError() << '\n';
+            throw "Could not read " + fileName + " file";
+        }
 
-        SDL_Texture* text=SDL_CreateTextureFromSurface(renderer, bitmap);
+        SDL_Texture* text = SDL_CreateTextureFromSurface(renderer, bitmap);
         SDL_FreeSurface(bitmap);
-        if(text==NULL) throw "Failed to create texture";
+        if (!text) {
+            std::cerr << SDL_GetError() << '\n';
+            throw "Failed to create texture";
+        }
 
         images[fileName] = text;
     }
