@@ -4,6 +4,7 @@
 #include "Camera.hpp"
 #include "RigidBody.hpp"
 #include "Physics.hpp"
+#include "ArrowIndicator.hpp"
 
 using namespace std;
 
@@ -60,6 +61,7 @@ int main(int argc, char* args[]) {
     Camera cam(SCREEN_W, SCREEN_H); // Camera screen size (pixels)
     cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level (pixels)
     cam.setMaxSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
+    ArrowIndicator arrowIndicator;
 
     // Blocks to show that side scrolling works
     SDL_Rect blocksWorld[] = {
@@ -125,6 +127,7 @@ int main(int argc, char* args[]) {
             SDL_RenderDrawRect(renderer, &blockScreenRect);
         }
 
+        arrowIndicator.DrawMagnetArrows(renderer, cam, player, Physics::GetInstance().MetalObjects);
         player.Draw(&cam);
 
         // Present renderer
