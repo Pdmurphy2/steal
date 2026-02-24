@@ -1,17 +1,17 @@
 #include "Physics.hpp"
 #include "Buffer.hpp"
 
-Buffer::Buffer(int _length) {
-    length = _length;
-    startFrame = -length;
+Buffer::Buffer(int _length) : Timer(_length) {
 }
 
 void Buffer::Set(bool status) {
-    if (status)
-        startFrame = Physics::GetInstance().frame;
+    if (status) {
+        Timer::Set(length);
+    }
     else startFrame = -length;
 }
 
 bool Buffer::Get() {
-    return startFrame + length >= Physics::GetInstance().frame;
+    //Buffer is true when the timer is not up
+    return !Timer::Get();
 }

@@ -1,6 +1,7 @@
 #pragma once
+#include "Timer.hpp"
 
-class Buffer {
+class Buffer : public Timer {
 private:
     long int startFrame = 0;
     int length = 7;

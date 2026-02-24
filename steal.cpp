@@ -43,8 +43,12 @@ void cleanup(SDL_Window* &window, SDL_Renderer* &renderer) {
 int main(int argc, char* args[]) {
     SDL_Window* window;
     SDL_Renderer* renderer;
+    
+    if (init(window, renderer, 640, 480) != 0)
+        return -1;
+
     SDL_Event event;
-    Player player;
+    Player player = Player("Player.bmp", renderer);
     RigidBody box = RigidBody({200, 390}, 80, 40, true, false);
     RigidBody floor = RigidBody({0, LEVEL_H - 10}, LEVEL_W, 10, true, false);
     RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true, false);
@@ -54,21 +58,10 @@ int main(int argc, char* args[]) {
         RigidBody({450, 300}, 10, 10, true, true) //Post
     };
 
-    if (init(window, renderer, 640, 480) != 0)
-        return -1;
-
     Camera cam(SCREEN_W, SCREEN_H); // Camera screen size (pixels)
     cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level (pixels)
     cam.setMaxSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
     ArrowIndicator arrowIndicator;
-
-    SDL_Surface* surface = SDL_LoadBMP("player.bmp");
-    if (surface == NULL) return error("Could not read image.bmp file");
-    SDL_Texture* character = SDL_CreateTextureFromSurface(renderer, surface);
-    SDL_FreeSurface(surface);
-    if (character == NULL) return error("Failed to create character texture");
-    SDL_Rect src = {0, 0, 32, 32};
-    SDL_Rect dst = {0, 0, src.w, src.h};
 
     // Blocks to show that side scrolling works
     SDL_Rect blocksWorld[] = {
@@ -135,18 +128,13 @@ int main(int argc, char* args[]) {
         }
 
         arrowIndicator.DrawMagnetArrows(renderer, cam, player, Physics::GetInstance().MetalObjects);
-
-        dst.x = cam.applyX(player.Body->Position.x);
-        dst.y = (int)player.Body->Position.y;
-
-        SDL_RenderCopy(renderer, character, &src, &dst);
+        player.Draw(&cam);
 
         // Present renderer
         SDL_RenderPresent(renderer);
         SDL_Delay(1000/60); //ms per second / frames per second = ms per frame
     }
 
-    SDL_DestroyTexture(character);
     cleanup(window, renderer);
 
     return 0;

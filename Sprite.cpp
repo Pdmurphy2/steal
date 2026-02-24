@@ -1,26 +1,27 @@
 #include <SDL2/SDL.h>
-#include <sstream>
-#include <iostream>
-#include <vector>
 #include <string>
 #include "Sprite.hpp"
 #include "MediaManager.hpp"
+#include "Math.hpp"
 
-Sprite::Sprite(SDL_Renderer* _renderer, int count, std::string fName, std::string extension) {
-    std::stringstream ss;
-    ss << fName << 0 << extension;
-    textures.push_back(MediaManager::GetInstance().Read(renderer, ss.str().c_str(), src.w, src.h));
+Sprite::Sprite(SDL_Renderer* _renderer, std::string name) {
+    renderer = _renderer;
+    texture = MediaManager::GetInstance().Read(renderer, name.c_str(), src.w, src.h);
     src.x=0; 
     src.y=0;
-    dst.w=src.w; dst.h=src.h;
-    renderer = _renderer;
+    dst.w=src.w;
+    dst.h=src.h;
 }
 
 void Sprite::Draw() {
-    SDL_RenderCopy(renderer, textures[0], &src, &dst);
+    SDL_RenderCopy(renderer, texture, &src, &dst);
 }
 
 void Sprite::Move(int x, int y) {
     dst.x = x;
     dst.y = y;
+}
+
+Vector2 Sprite::Size() {
+    return Vector2(src.w, src.h);
 }
