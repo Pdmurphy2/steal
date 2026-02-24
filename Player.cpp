@@ -93,6 +93,7 @@ void Player::Update(float delta) {
 
     //If grounded and jump buffers are active
     if (Jumping.Get() && Grounded.Get()) {
+        std::cout << "Jumping and grounded are true!!\n";
         //Disable buffers
         Grounded.Set(false);
         Jumping.Set(false);

@@ -16,5 +16,5 @@ void Timer::Set() {
 }
 
 bool Timer::Get() {
-    return Physics::GetInstance().frame >= startFrame + length;
+    return Physics::GetInstance().frame > startFrame + length;
 }
