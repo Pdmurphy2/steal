@@ -83,7 +83,7 @@ void Player::Update(float delta) {
             rbp->AddForce(force);
         }
 
-        //Add the opposite force to the player times some multiple for fun
+        //Add the opposite force to the player
         Body->AddForce(-forceApplied);
     }
 

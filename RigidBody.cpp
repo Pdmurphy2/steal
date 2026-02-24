@@ -62,6 +62,9 @@ void RigidBody::Update(float delta) {
     //Apply gravity
     Velocity.y += 1000.0f * delta; 
 
+    //Apply velocity
+    Position += Velocity * delta;
+
     //Check collision
     Grounded = false;
     Floor = nullptr;
@@ -104,9 +107,6 @@ void RigidBody::Update(float delta) {
     //If grounded: apply friction
     if (Grounded)
         Velocity = Velocity.Lerp({0, 0}, delta * FRICTION);
-
-    //Apply velocity
-    Position += Velocity * delta;
 }
 
 SDL_Rect RigidBody::GetRect() {
