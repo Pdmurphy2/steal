@@ -1,6 +1,5 @@
 #include "Physics.hpp"
 #include "Buffer.hpp"
-#include <iostream>
 
 Buffer::Buffer(int _length) : Timer(_length) {
 }
