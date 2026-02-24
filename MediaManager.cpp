@@ -16,7 +16,7 @@ MediaManager& MediaManager::GetInstance() {
 SDL_Texture* MediaManager::Read(SDL_Renderer* renderer, std::string fileName, int& w, int& h) {
     //If the image has not already been added
     if (images.find(fileName)==images.end()) {
-        SDL_Surface* bitmap = SDL_LoadBMP(fileName.c_str());
+        SDL_Surface* bitmap = SDL_LoadBMP(("resources/sprites/" + fileName).c_str());
         if (!bitmap) {
             std::cerr << SDL_GetError() << '\n';
             throw "Could not read " + fileName + " file";

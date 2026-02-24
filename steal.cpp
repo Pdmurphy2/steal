@@ -47,7 +47,7 @@ int main(int argc, char* args[]) {
         return -1;
 
     SDL_Event event;
-    Player player = Player(renderer);
+    Player player = Player("Player.bmp", renderer);
     RigidBody box = RigidBody({200, 390}, 80, 40, true, false);
     RigidBody floor = RigidBody({0, LEVEL_H - 10}, LEVEL_W, 10, true, false);
     RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true, false);

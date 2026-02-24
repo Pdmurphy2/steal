@@ -5,7 +5,7 @@
 #include "Math.hpp"
 
 class Sprite{
-private:
+protected:
     SDL_Texture* texture;
     SDL_Rect src, dst;
     SDL_Renderer* renderer;

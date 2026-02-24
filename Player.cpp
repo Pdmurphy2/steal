@@ -5,8 +5,9 @@
 #include "Camera.hpp"
 #include "Sprite.hpp"
 #include <SDL2/SDL.h>
+#include <string>
 
-Player::Player(SDL_Renderer* renderer) : Character(renderer, "image.bmp") {
+Player::Player(std::string filename, SDL_Renderer* renderer) : Character(renderer, filename) {
     Body = new RigidBody({0, 0}, Character.Size().x, Character.Size().y, false, false);
 }
 

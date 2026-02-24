@@ -5,6 +5,7 @@
 #include "Sprite.hpp"
 #include "Camera.hpp"
 #include <SDL2/SDL.h>
+#include <string>
 
 class Player {
 public:
@@ -27,7 +28,7 @@ private:
     void ClampSpeed();
 
 public:
-    Player(SDL_Renderer* renderer);
+    Player(std::string filename, SDL_Renderer* renderer);
     float getMaxSpeed() const;
     void Input(SDL_Event event);
     void Update(float delta);
