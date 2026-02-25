@@ -67,11 +67,11 @@ void ArrowIndicator::SetRecoilArrowStyle(float headLength, float headWidth, int 
 }
 
 // Push arrows
-void ArrowIndicator::SetPushArrowTuning(float lengthScale, float minLength, float maxLength, float _recoilWeightMinDistance) {
+void ArrowIndicator::SetPushArrowTuning(float lengthScale, float minLength, float maxLength, float recoilWeightMinDistance) {
     pushArrowLengthScale = std::max(0.0f, lengthScale);
     minPushArrowLength = std::max(0.0f, minLength);
     maxPushArrowLength = std::max(minPushArrowLength, maxLength);
-    recoilWeightMinDistance = std::max(0.000001f, _recoilWeightMinDistance);
+    this -> recoilWeightMinDistance = std::max(0.000001f, recoilWeightMinDistance);
 }
 
 // Pull arrows
@@ -96,10 +96,10 @@ ArrowIndicator::FloatPoint ArrowIndicator::Mul(FloatPoint a, float scalar) {
     return {a.x * scalar, a.y * scalar};
 }
 
-// Square root
+// Vecotr magnitude
 float ArrowIndicator::Length(FloatPoint a) {return std::sqrt((a.x * a.x) + (a.y * a.y));}
 
-// Normalize to length
+// Normalize to unit length
 ArrowIndicator::FloatPoint ArrowIndicator::Normalize(FloatPoint a) const {
     float length = Length(a);
     if (length <= epsilon) return {0.0f, 0.0f};
@@ -113,7 +113,7 @@ ArrowIndicator::FloatPoint ArrowIndicator::BodyCenter(const RigidBody& body){
 
 // Converts world coordinates to screen coordinates
 SDL_Point ArrowIndicator::ToScreenPoint(const Camera& cam, FloatPoint worldPoint) {
-    return {cam.applyX(worldPoint.x), (int)std::lround(worldPoint.y)};
+    return {cam.convertWorldCoordinates(worldPoint.x), (int)std::lround(worldPoint.y)};
 }
 
 //================================= Draw Methods =============================================

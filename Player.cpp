@@ -106,7 +106,7 @@ void Player::Update(float delta) {
 }
 
 void Player::Draw(Camera* cam) {
-    Character.Move(cam->applyX(Body->Position.x), (int)Body->Position.y);
+    Character.Move(cam->convertWorldCoordinates(Body->Position.x), (int)Body->Position.y);
     Character.Draw();
 }
 

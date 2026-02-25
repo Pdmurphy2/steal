@@ -60,7 +60,7 @@ int main(int argc, char* args[]) {
 
     Camera cam(SCREEN_W, SCREEN_H); // Camera screen size (pixels)
     cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level (pixels)
-    cam.setMaxSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
+    cam.setMaxLookAheadSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
     ArrowIndicator arrowIndicator;
 
     // Blocks to show that side scrolling works
@@ -97,7 +97,7 @@ int main(int argc, char* args[]) {
         // Draw blocks in the level
         for (const auto &blockWorldRect : blocksWorld) {
             // Convert block from world space to screen space using the cam.apply()
-            SDL_Rect blockScreenRect = cam.apply(blockWorldRect);
+            SDL_Rect blockScreenRect = cam.convertRectCoordinates(blockWorldRect);
             
             // Skip drawing if the block is fully off screen
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
@@ -113,7 +113,7 @@ int main(int argc, char* args[]) {
         // Draw metal objects
         for (RigidBody rb : MetalObjects) {
             // Convert block from world space to screen space using the cam.apply()
-            SDL_Rect blockScreenRect = cam.apply(rb.GetRect());
+            SDL_Rect blockScreenRect = cam.convertRectCoordinates(rb.GetRect());
             
             // Skip drawing if the block is fully off screen
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
