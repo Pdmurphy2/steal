@@ -20,19 +20,19 @@ class ArrowIndicator {
 public:
     ArrowIndicator();
 
-    void DrawMagnetArrows(SDL_Renderer* renderer, const Camera& cam, const Player& player, const std::vector<RigidBody*>& metalObjects) const;
+    void drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam, const Player& player, const std::vector<RigidBody*>& metalObjects) const;
 
     // Setters
-    void SetDirectionTuning(float verticalDirectionDamping, float minimumVectorLength);
-    void SetArrowColor(Uint8 red, Uint8 green, Uint8 blue, Uint8 alpha = 255);
-    void SetObjectArrowStyle(float headLength, float headWidth, int thickness);
-    void SetRecoilArrowStyle(float headLength, float headWidth, int thickness, float arrowLength);
-    void SetPushArrowTuning(float lengthScale, float minLength, float maxLength, float recoilWeightMinDistance);
-    void SetPullArrowTuning(float lengthScale, float minLength, float maxLength, float startOffset, float endPadding);
+    void setDirectionTuning(float verticalDirectionDamping, float minVectorLength);
+    void setArrowColor(Uint8 red, Uint8 green, Uint8 blue, Uint8 alpha = 255);
+    void setObjectArrowStyle(float headLength, float headWidth, int thickness);
+    void setRecoilArrowStyle(float headLength, float headWidth, int thickness, float arrowLength);
+    void setPushArrowTuning(float lengthScale, float minLength, float maxLength, float recoilWeightMinDistance);
+    void setPullArrowTuning(float lengthScale, float minLength, float maxLength, float startOffset, float endPadding);
 
 private:
     float verticalDirectionDamping;
-    float minimumVectorLength;
+    float minVectorLength;
 
     // RGB arrow colors
     Uint8 arrowRed;
@@ -65,10 +65,10 @@ private:
     float pullEndPadding;
 
     // Arrow Rendering Math Helpers
-    static Vector2 BodyCenter(const RigidBody& body);
-    static SDL_Point ToScreenPoint(const Camera& cam, Vector2 worldPoint);
+    static Vector2 bodyCenter(const RigidBody& body);
+    static SDL_Point toScreenPoint(const Camera& cam, Vector2 worldPoint);
 
     // Draw helpers
-    static void DrawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_Point to, int thickness);
-    void DrawArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 start, Vector2 end, float headLength, float headWidth, int thickness) const;
+    static void drawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_Point to, int thickness);
+    void drawArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 start, Vector2 end, float headLength, float headWidth, int thickness) const;
 };

@@ -86,7 +86,7 @@ int main(int argc, char* args[]) {
 
         Physics::GetInstance().Update(1.0/60.0);
         player.Update(1.0/60.0);
-        crown.Update(*player.Body);
+        crown.update(*player.Body);
         float playerCenterX = player.Body->Position.x + (player.Body->Width * 0.5f);
         cam.update(playerCenterX, player.Body->Velocity.x, 1.0/60.0);
 
@@ -96,7 +96,7 @@ int main(int argc, char* args[]) {
         // Draw blocks in the level
         for (const auto &blockWorldRect : blocksWorld) {
             // Convert block from world space to screen space using camera conversion.
-            SDL_Rect blockScreenRect = cam.convertRectCoordinates(blockWorldRect);
+            SDL_Rect blockScreenRect = cam.worldToScreenRect(blockWorldRect);
             
             // Skip drawing if the block is fully off screen
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
@@ -112,7 +112,7 @@ int main(int argc, char* args[]) {
         // Draw metal objects
         for (RigidBody rb : MetalObjects) {
             // Convert block from world space to screen space using camera conversion.
-            SDL_Rect blockScreenRect = cam.convertRectCoordinates(rb.GetRect());
+            SDL_Rect blockScreenRect = cam.worldToScreenRect(rb.GetRect());
             
             // Skip drawing if the block is fully off screen
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
@@ -126,8 +126,8 @@ int main(int argc, char* args[]) {
             SDL_RenderDrawRect(renderer, &blockScreenRect);
         }
 
-        arrowIndicator.DrawMagnetArrows(renderer, cam, player, Physics::GetInstance().MetalObjects);
-        crown.Draw(cam);
+        arrowIndicator.drawMagnetArrows(renderer, cam, player, Physics::GetInstance().MetalObjects);
+        crown.draw(cam);
         player.Draw(&cam);
 
         // Present renderer

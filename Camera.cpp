@@ -22,19 +22,19 @@ void Camera::setWorldSize(int world_w, int world_h) {
 
 void Camera::setLookAhead(float pixels) {lookAheadDist = pixels;}
 
-void Camera::setSmooth(float speed) {smoothSpeed = speed;}
+void Camera::setFollowSmooth(float speed) {smoothSpeed = speed;}
 
-void Camera::setStartThreshold(float start_velocity_threshold) {
-    startThreshold = max<float>(0.0, start_velocity_threshold);
-    if (startThreshold < stopThreshold) {
-        stopThreshold = startThreshold;
+void Camera::setStartThreshold(float startThreshold) {
+    this->startThreshold = max<float>(0.0, startThreshold);
+    if (this->startThreshold < this->stopThreshold) {
+        this->stopThreshold = this->startThreshold;
     }
 }
 
-void Camera::setStopThreshold(float stop_velocity_threshold) {
-    stopThreshold = max<float>(0.0, stop_velocity_threshold);
-    if (startThreshold < stopThreshold) {
-        startThreshold = stopThreshold;
+void Camera::setStopThreshold(float stopThreshold) {
+    this->stopThreshold = max<float>(0.0, stopThreshold);
+    if (this->startThreshold < this->stopThreshold) {
+        this->startThreshold = this->stopThreshold;
     }
 }
 
@@ -56,11 +56,11 @@ void Camera::setLookSmooth(float speed) {lookAheadSmooth = speed;}
 void Camera::setMaxLookAheadSpeed(float pixelsPerSec) {maxSpeed = max<float>(0.0, pixelsPerSec);}
 
 // Camera X in world space
-float Camera::getX() const {return x;}
+float Camera::getCameraX() const {return cameraX;}
 
 
 void Camera::snapTo(float targetX) {
-    x = targetX - halfScreenWidth();
+    cameraX = targetX - halfScreenWidth();
     lookAhead = 0.0;
     turnTimer = 0.0;
     facingDir = DIRECTION_STOPPED;
@@ -72,9 +72,9 @@ void Camera::snapTo(float targetX) {
 void Camera::update(float targetX, float targetVx, float dt) {
     if (dt <= 0.0) return;
 
-    int dirNow = movementDir(targetVx);
+    int currentMoveDirection = movementDir(targetVx);
     float speedScale = movementSpeedScale(targetVx); 
-    float desiredOffset = updateDesiredOffset(dirNow, speedScale, dt);
+    float desiredOffset = updateDesiredOffset(currentMoveDirection, speedScale, dt);
     bool recentering = (desiredOffset == 0.0);
     float speed = recentering ? recenterSmooth : lookAheadSmooth;
     bool reversingLook = (lookAhead * desiredOffset < 0.0);
@@ -87,20 +87,20 @@ void Camera::update(float targetX, float targetVx, float dt) {
 
     if (world_width > 0) {desiredX = clamp<float>(desiredX, 0.0, maxCameraX());}
 
-    x = smoothToward(x, desiredX, smoothSpeed, dt);
+    cameraX = smoothToward(cameraX, desiredX, smoothSpeed, dt);
     clampToWorldBounds();
 }
 
 // Convert world rect to camera space
-SDL_Rect Camera::convertRectCoordinates(const SDL_Rect& worldRect) const {
+SDL_Rect Camera::worldToScreenRect(const SDL_Rect& worldRect) const {
     SDL_Rect screenRect = worldRect;
-    screenRect.x = (int)round((float)worldRect.x - x);
+    screenRect.x = (int)round((float)worldRect.x - cameraX);
     return screenRect;
 }
 
 // Convert world x to camera space
-int Camera::convertWorldCoordinates(float worldX) const {
-    return (int)round(worldX - x);
+int Camera::worldToScreenX(float worldX) const {
+    return (int)round(worldX - cameraX);
 }
 
 float Camera::halfScreenWidth() const {
@@ -129,16 +129,16 @@ int Camera::movementDir(float playerVelocityX) {
     return moveDir;
 }
 
-float Camera::updateDesiredOffset(int dirNow, float speedScale, float dt) {
+float Camera::updateDesiredOffset(int currentMoveDirection, float speedScale, float dt) {
 
     // Player reverse direction
-    if (turnTimer <= 0.0 && dirNow != DIRECTION_STOPPED && facingDir != DIRECTION_STOPPED && dirNow != facingDir) {
-        pendingDir = dirNow;
+    if (turnTimer <= 0.0 && currentMoveDirection != DIRECTION_STOPPED && facingDir != DIRECTION_STOPPED && currentMoveDirection != facingDir) {
+        pendingDir = currentMoveDirection;
         turnTimer = turnDelay;
     }
 
     // Player returns direction to camera's direction
-    if (turnTimer > 0.0 && dirNow != DIRECTION_STOPPED && dirNow == facingDir) {
+    if (turnTimer > 0.0 && currentMoveDirection != DIRECTION_STOPPED && currentMoveDirection == facingDir) {
         turnTimer = 0.0;
     }
 
@@ -151,11 +151,11 @@ float Camera::updateDesiredOffset(int dirNow, float speedScale, float dt) {
         return 0.0;
     }
 
-    if (dirNow == DIRECTION_STOPPED) { // keep look ahead centered
+    if (currentMoveDirection == DIRECTION_STOPPED) { // keep look ahead centered
         return 0.0;
     }
 
-    facingDir = dirNow;
+    facingDir = currentMoveDirection;
     return (float)facingDir * lookAheadDist * speedScale;
 }
 
@@ -179,5 +179,5 @@ float Camera::maxCameraX() const {
 void Camera::clampToWorldBounds() {
     if (world_width <= 0) return;
     float maxX = maxCameraX();
-    x = clamp<float>(x, 0.0, maxX);
+    cameraX = clamp<float>(cameraX, 0.0, maxX);
 }

@@ -7,7 +7,7 @@
 
 ArrowIndicator::ArrowIndicator() {
     verticalDirectionDamping = 0.2f;
-    minimumVectorLength = 0.0001f;
+    minVectorLength = 0.0001f;
 
     arrowRed = 245;
     arrowGreen = 70;
@@ -35,39 +35,39 @@ ArrowIndicator::ArrowIndicator() {
     pullEndPadding = 8.0f;
 }
 
-void ArrowIndicator::SetDirectionTuning(float verticalDirectionDamping, float minimumVectorLength) {
+void ArrowIndicator::setDirectionTuning(float verticalDirectionDamping, float minVectorLength) {
     this->verticalDirectionDamping = std::max(0.0f, verticalDirectionDamping);
-    this->minimumVectorLength = std::max(0.000001f, minimumVectorLength);
+    this->minVectorLength = std::max(0.000001f, minVectorLength);
 }
 
-void ArrowIndicator::SetArrowColor(Uint8 red, Uint8 green, Uint8 blue, Uint8 alpha) {
+void ArrowIndicator::setArrowColor(Uint8 red, Uint8 green, Uint8 blue, Uint8 alpha) {
     arrowRed = red;
     arrowGreen = green;
     arrowBlue = blue;
     arrowAlpha = alpha;
 }
 
-void ArrowIndicator::SetObjectArrowStyle(float headLength, float headWidth, int thickness) {
+void ArrowIndicator::setObjectArrowStyle(float headLength, float headWidth, int thickness) {
     objectArrowHeadLength = std::max(0.0f, headLength);
     objectArrowHeadWidth = std::max(0.0f, headWidth);
     objectArrowThickness = std::max(1, thickness);
 }
 
-void ArrowIndicator::SetRecoilArrowStyle(float headLength, float headWidth, int thickness, float arrowLength) {
+void ArrowIndicator::setRecoilArrowStyle(float headLength, float headWidth, int thickness, float arrowLength) {
     recoilArrowHeadLength = std::max(0.0f, headLength);
     recoilArrowHeadWidth = std::max(0.0f, headWidth);
     recoilArrowThickness = std::max(1, thickness);
     recoilArrowLength = std::max(0.0f, arrowLength);
 }
 
-void ArrowIndicator::SetPushArrowTuning(float lengthScale, float minLength, float maxLength, float recoilWeightMinDistance) {
+void ArrowIndicator::setPushArrowTuning(float lengthScale, float minLength, float maxLength, float recoilWeightMinDistance) {
     pushArrowLengthScale = std::max(0.0f, lengthScale);
     minPushArrowLength = std::max(0.0f, minLength);
     maxPushArrowLength = std::max(minPushArrowLength, maxLength);
     this->recoilWeightMinDistance = std::max(0.000001f, recoilWeightMinDistance);
 }
 
-void ArrowIndicator::SetPullArrowTuning(float lengthScale, float minLength, float maxLength, float startOffset, float endPadding) {
+void ArrowIndicator::setPullArrowTuning(float lengthScale, float minLength, float maxLength, float startOffset, float endPadding) {
     pullArrowLengthScale = std::max(0.0f, lengthScale);
     minPullArrowLength = std::max(0.0f, minLength);
     maxPullArrowLength = std::max(minPullArrowLength, maxLength);
@@ -78,18 +78,18 @@ void ArrowIndicator::SetPullArrowTuning(float lengthScale, float minLength, floa
 //=========================== Arrow Rendering Helpers =============================
 
 // Body center in world
-Vector2 ArrowIndicator::BodyCenter(const RigidBody& body){
+Vector2 ArrowIndicator::bodyCenter(const RigidBody& body){
     return {body.Position.x + (body.Width * 0.5f), body.Position.y + (body.Height * 0.5f)};
 }
 
 // Convert world point to screen point
-SDL_Point ArrowIndicator::ToScreenPoint(const Camera& cam, Vector2 worldPoint) {
-    return {cam.convertWorldCoordinates(worldPoint.x), (int)std::lround(worldPoint.y)};
+SDL_Point ArrowIndicator::toScreenPoint(const Camera& cam, Vector2 worldPoint) {
+    return {cam.worldToScreenX(worldPoint.x), (int)std::lround(worldPoint.y)};
 }
 
 //================================= Draw Methods =============================================
 
-void ArrowIndicator::DrawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_Point to, int thickness) {
+void ArrowIndicator::drawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_Point to, int thickness) {
     if (thickness <= 1) {
         SDL_RenderDrawLine(renderer, from.x, from.y, to.x, to.y);
         return;
@@ -112,7 +112,7 @@ void ArrowIndicator::DrawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_P
     }
 }
 
-void ArrowIndicator::DrawArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 start, Vector2 end,
+void ArrowIndicator::drawArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 start, Vector2 end,
                                float headLength, float headWidth, int thickness) const {
 
     Vector2 axis = end - start;
@@ -131,18 +131,18 @@ void ArrowIndicator::DrawArrow(SDL_Renderer* renderer, const Camera& cam, Vector
     Vector2 right = (end - (dir * clampedHeadLength)) - (perp * clampedHeadWidth);
 
     // Convert world points to screen before drawing
-    SDL_Point startScreen = ToScreenPoint(cam, start);
-    SDL_Point endScreen = ToScreenPoint(cam, end);
-    SDL_Point leftScreen = ToScreenPoint(cam, left);
-    SDL_Point rightScreen = ToScreenPoint(cam, right);
+    SDL_Point startScreen = toScreenPoint(cam, start);
+    SDL_Point endScreen = toScreenPoint(cam, end);
+    SDL_Point leftScreen = toScreenPoint(cam, left);
+    SDL_Point rightScreen = toScreenPoint(cam, right);
 
     // Draw shaft and two arrow-head wings.
-    DrawThickLine(renderer, startScreen, endScreen, thickness);
-    DrawThickLine(renderer, endScreen, leftScreen, thickness);
-    DrawThickLine(renderer, endScreen, rightScreen, thickness);
+    drawThickLine(renderer, startScreen, endScreen, thickness);
+    drawThickLine(renderer, endScreen, leftScreen, thickness);
+    drawThickLine(renderer, endScreen, rightScreen, thickness);
 }
 
-void ArrowIndicator::DrawMagnetArrows(SDL_Renderer* renderer, const Camera& cam, const Player& player, 
+void ArrowIndicator::drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam, const Player& player, 
                                       const std::vector<RigidBody*>& metalObjects) const {
 
     if (renderer == nullptr || player.Body == nullptr) return;
@@ -156,21 +156,21 @@ void ArrowIndicator::DrawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(renderer, arrowRed, arrowGreen, arrowBlue, arrowAlpha);
 
-    Vector2 playerCenter = BodyCenter(*player.Body);
+    Vector2 playerCenter = bodyCenter(*player.Body);
     float playerRadius = std::max(player.Body->Width, player.Body->Height) * 0.5f;
     Vector2 recoilAccumulator = {0.0f, 0.0f};
 
     for (RigidBody* object : metalObjects) {
         if (object == nullptr || object == player.Body) continue;
 
-        Vector2 objectCenter = BodyCenter(*object);
+        Vector2 objectCenter = bodyCenter(*object);
         Vector2 toPlayerRaw = playerCenter - objectCenter; // Direction from object to player
         toPlayerRaw.y *= verticalDirectionDamping; // Damp vertical influence so arrows stay relatively horizontal
         float toPlayerLength = toPlayerRaw.Magnitude();
-        if (toPlayerLength <= minimumVectorLength) continue;
+        if (toPlayerLength <= minVectorLength) continue;
         Vector2 toPlayer = toPlayerRaw / toPlayerLength;
         float distance = playerCenter.DistanceTo(objectCenter);
-        if (distance <= minimumVectorLength) continue;
+        if (distance <= minVectorLength) continue;
 
         if (pushing) {
             Vector2 playerToObject = toPlayer * -1.0f;
@@ -188,9 +188,9 @@ void ArrowIndicator::DrawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
 
             // Clamp pull arrow so it stays between object and player without overlapping
             float pullArrowLength = std::min(desiredLength, maxAvailableLength);
-            if (pullArrowLength > minimumVectorLength) {
+            if (pullArrowLength > minVectorLength) {
                 Vector2 end = start + (toPlayer * pullArrowLength);
-                DrawArrow(renderer, cam, start, end, objectArrowHeadLength, objectArrowHeadWidth, objectArrowThickness);
+                drawArrow(renderer, cam, start, end, objectArrowHeadLength, objectArrowHeadWidth, objectArrowThickness);
             }
             continue;
         }
@@ -200,18 +200,18 @@ void ArrowIndicator::DrawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
         Vector2 start = objectCenter + (awayFromPlayer * (objectRadius + 6.0f));
         float arrowLength = std::clamp(distance * pushArrowLengthScale, minPushArrowLength, maxPushArrowLength);
         Vector2 end = start + (awayFromPlayer * arrowLength);
-        DrawArrow(renderer, cam, start, end, objectArrowHeadLength, objectArrowHeadWidth, objectArrowThickness);
+        drawArrow(renderer, cam, start, end, objectArrowHeadLength, objectArrowHeadWidth, objectArrowThickness);
     }
 
     if (pushing) {
         // Recoil is opposite of accumulated push direction
         Vector2 recoilVector = recoilAccumulator * -1.0f;
         float recoilLength = recoilVector.Magnitude();
-        if (recoilLength > minimumVectorLength) {
+        if (recoilLength > minVectorLength) {
             Vector2 recoilDirection = recoilVector / recoilLength;
             Vector2 start = playerCenter + (recoilDirection * (playerRadius + 5.0f));
             Vector2 end = start + (recoilDirection * recoilArrowLength);
-            DrawArrow(renderer, cam, start, end, recoilArrowHeadLength, recoilArrowHeadWidth, recoilArrowThickness);
+            drawArrow(renderer, cam, start, end, recoilArrowHeadLength, recoilArrowHeadWidth, recoilArrowThickness);
         }
     }
 }

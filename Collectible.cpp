@@ -4,28 +4,28 @@
 #include "RigidBody.hpp"
 
 Collectible::Collectible(SDL_Renderer* renderer, const std::string& spriteName, int worldX, int worldY)
-    : sprite(renderer, spriteName), worldBounds{worldX, worldY, 0, 0} {
+    : sprite(renderer, spriteName), rect{worldX, worldY, 0, 0} {
     Vector2 spriteSize = sprite.Size();
-    worldBounds.w = (int)spriteSize.x;
-    worldBounds.h = (int)spriteSize.y;
+    rect.w = (int)spriteSize.x;
+    rect.h = (int)spriteSize.y;
 }
 
-void Collectible::Update(RigidBody& playerBody) {
-    if (isCollected) return;
+void Collectible::update(RigidBody& playerBody) {
+    if (collected) return;
 
     SDL_Rect playerRect = playerBody.GetRect();
-    if (SDL_HasIntersection(&worldBounds, &playerRect)) {
-        isCollected = true;
+    if (SDL_HasIntersection(&rect, &playerRect)) {
+        collected = true;
     }
 }
 
-void Collectible::Draw(const Camera& cam) {
-    if (isCollected) return;
+void Collectible::draw(const Camera& cam) {
+    if (collected) return;
 
-    sprite.Move(cam.convertWorldCoordinates((float)worldBounds.x), worldBounds.y);
+    sprite.Move(cam.worldToScreenX((float)rect.x), rect.y);
     sprite.Draw();
 }
 
-bool Collectible::IsCollected() const {
-    return isCollected;
+bool Collectible::isCollected() const {
+    return collected;
 }

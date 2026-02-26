@@ -24,11 +24,11 @@ public:
 
     void setLookAhead(float pixels);
 
-    void setSmooth(float speed);
+    void setFollowSmooth(float speed);
 
-    void setStartThreshold(float start_velocity_threshold); // Look ahead when player reaches start velocity
+    void setStartThreshold(float startThreshold); // Look ahead when player reaches start velocity
 
-    void setStopThreshold(float stop_velocity_threshold); // Look ahead stops when player reaches stop velocity
+    void setStopThreshold(float stopThreshold); // Look ahead stops when player reaches stop velocity
 
     void setMoveThresholds(float start, float stop);
 
@@ -40,17 +40,17 @@ public:
 
     void setMaxLookAheadSpeed(float pixelsPerSec);
 
-    float getX() const; // camera X in world
+    float getCameraX() const; // camera X in world
 
     void snapTo(float targetX);
 
     void update(float targetX, float targetVx, float dt);
 
     // Convert world rect to screen
-    SDL_Rect convertRectCoordinates(const SDL_Rect& worldRect) const;
+    SDL_Rect worldToScreenRect(const SDL_Rect& worldRect) const;
 
     // Convert world x to screen
-    int convertWorldCoordinates(float worldX) const;
+    int worldToScreenX(float worldX) const;
     
 private:
     
@@ -64,7 +64,7 @@ private:
 
     int movementDir(float playerVelocityX);
 
-    float updateDesiredOffset(int dirNow, float speedScale, float dt);
+    float updateDesiredOffset(int currentMoveDirection, float speedScale, float dt);
 
     static float smoothToward(float current, float target, float speed, float dt);
 
@@ -78,7 +78,7 @@ private:
     int screen_width = 0, screen_height = 0; 
     int world_width = 0, world_height = 0;
 
-    float x = 0.0; 
+    float cameraX = 0.0;
     float lookAhead = 0.0; // Look ahead offset
     float lookAheadDist = 100.0; // Max look ahead
 
