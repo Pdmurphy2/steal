@@ -146,7 +146,7 @@ float Camera::updateDesiredOffset(int dirNow, float speedScale, float dt) {
     if (turnTimer > 0.0) {
         turnTimer -= dt;
         if (turnTimer <= 0.0) {
-            facingDir = pendingDir; // allow look-ahead to flip after delay
+            facingDir = pendingDir; // allow look ahead to flip after delay
         }
         return 0.0;
     }
@@ -176,7 +176,6 @@ float Camera::maxCameraX() const {
     return max<float>(0.0, (float)world_width - (float)screen_width);
 }
 
-// Camera X as an int rounded down
 int Camera::cameraIntX() const {
     return (int)floor(x);
 }
