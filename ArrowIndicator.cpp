@@ -99,10 +99,10 @@ void ArrowIndicator::DrawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_P
     int deltaY = std::abs(to.y - from.y);
     bool isLineMoreHorizontal = deltaX >= deltaY;
 
-    // Draw exactly "thickness" parallel lines around the center line.
     int firstOffset = -(thickness / 2);
     int lastOffset = firstOffset + thickness - 1;
-
+    
+    // Draw parallel lines around the center line.
     for (int lineOffset = firstOffset; lineOffset <= lastOffset; ++lineOffset) {
         if (isLineMoreHorizontal) {
             SDL_RenderDrawLine(renderer, from.x, from.y + lineOffset, to.x, to.y + lineOffset);
@@ -117,7 +117,7 @@ void ArrowIndicator::DrawArrow(SDL_Renderer* renderer, const Camera& cam, Vector
 
     Vector2 axis = end - start;
     float axisLength = axis.Magnitude();
-    if (axisLength < 6.0f) return; // Skip very short arrows to avoid visual noise.
+    if (axisLength < 6.0f) return; // Skip short arrows
 
     Vector2 dir = axis / axisLength;  // Normalize direction
     Vector2 perp = {-dir.y, dir.x};   // Perpendicular for arrow head width
@@ -175,7 +175,7 @@ void ArrowIndicator::DrawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
         if (pushing) {
             Vector2 playerToObject = toPlayer * -1.0f;
             float weight = 1.0f / std::max(recoilWeightMinDistance, distance);
-            recoilAccumulator += playerToObject * weight; // Approximate net recoil direction all affected metal objects
+            recoilAccumulator += playerToObject * weight;
         }
 
         float objectRadius = std::max(object->Width, object->Height) * 0.5f;

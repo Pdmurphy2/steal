@@ -4,7 +4,6 @@ References:
     - Vector magnitude & normalization: https://www.khanacademy.org/computing/computer-programming/programming-natural-simulations/programming-vectors/a/vector-magnitude-normalization
     - Drawing Arrowheads: https://www.gamedev.net/forums/topic/465868-drawing-arrowheads
     - SDL2 Wiki: https://wiki.libsdl.org/SDL2/FrontPage
-    - Codex assistance for math ops
 */
 
 #pragma once

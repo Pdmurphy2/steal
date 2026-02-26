@@ -1,9 +1,4 @@
-/*Camera.hpp
-
-Side scrolling camera that follows the player on the x-axis. Adds look ahead based 
-on movement direction and speed, smooths camera movement, and keeps the camera view 
-inside the world bounds.
-
+/*
 References:
     - Lazy Foo's Productions: https://lazyfoo.net/tutorials/SDL/30_scrolling/index.php
     - Parallel Realities: https://www.parallelrealities.co.uk/tutorials/bad/bad5.php 
@@ -35,7 +30,7 @@ public:
 
     void setStopThreshold(float stop_velocity_threshold); // Look ahead stops when player reaches stop velocity
 
-    void setMoveThresholds(float start, float stop); // Wrapper to set both thresholds
+    void setMoveThresholds(float start, float stop);
 
     void setTurnDelay(float seconds);
 
@@ -45,16 +40,16 @@ public:
 
     void setMaxLookAheadSpeed(float pixelsPerSec);
 
-    float getX() const; // camera X in world space
+    float getX() const; // camera X in world
 
     void snapTo(float targetX);
 
     void update(float targetX, float targetVx, float dt);
 
-    // Convert world rect to screen space
+    // Convert world rect to screen
     SDL_Rect convertRectCoordinates(const SDL_Rect& worldRect) const;
 
-    // Convert world x to screen space
+    // Convert world x to screen
     int convertWorldCoordinates(float worldX) const;
     
 private:
@@ -69,18 +64,14 @@ private:
 
     int movementDir(float playerVelocityX);
 
-    // Look ahead offset
     float updateDesiredOffset(int dirNow, float speedScale, float dt);
 
     static float smoothToward(float current, float target, float speed, float dt);
 
-    // Scale velocity 0-1
-    float movementSpeedScale(float vx) const;
+    float movementSpeedScale(float vx) const; // Scale velocity 0-1
 
-    // Max x so screen's right edge doesn't go past world's edge
-    float maxCameraX() const;
+    float maxCameraX() const; // Max x so screen's right edge doesn't go past world's edge
 
-    // Clamp camera x axis to world bounds
     void clampToWorldBounds();
 
 

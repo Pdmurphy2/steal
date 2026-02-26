@@ -171,8 +171,8 @@ float Camera::movementSpeedScale(float vx) const {
     return clamp<float>(s, 0.0, 1.0);
 }
 
-// Max x so camera stays within intended area
-float Camera::maxCameraX() const {
+// Camera stays within intended area
+float Camera::maxCameraX() const { 
     return max<float>(0.0, (float)world_width - (float)screen_width);
 }
 
