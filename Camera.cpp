@@ -80,7 +80,7 @@ void Camera::update(float targetX, float targetVx, float dt) {
     bool reversingLook = (lookAhead * desiredOffset < 0.0);
     
     // Reverse camera
-    if (reversingLook) speed *= reverseLookDamping;
+    if (reversingLook) speed *= reverseLookDamping; // Less jarring transition
     lookAhead = smoothToward(lookAhead, desiredOffset, speed, dt);
     
     float desiredX = (targetX - halfScreenWidth()) + lookAhead;
