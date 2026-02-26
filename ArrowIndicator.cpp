@@ -60,11 +60,11 @@ void ArrowIndicator::SetRecoilArrowStyle(float headLength, float headWidth, int 
     recoilArrowLength = std::max(0.0f, arrowLength);
 }
 
-void ArrowIndicator::SetPushArrowTuning(float lengthScale, float minLength, float maxLength, float MinRecoilDistance) {
+void ArrowIndicator::SetPushArrowTuning(float lengthScale, float minLength, float maxLength, float recoilWeightMinDistance) {
     pushArrowLengthScale = std::max(0.0f, lengthScale);
     minPushArrowLength = std::max(0.0f, minLength);
     maxPushArrowLength = std::max(minPushArrowLength, maxLength);
-    recoilWeightMinDistance = std::max(0.000001f, MinRecoilDistance);
+    this->recoilWeightMinDistance = std::max(0.000001f, recoilWeightMinDistance);
 }
 
 void ArrowIndicator::SetPullArrowTuning(float lengthScale, float minLength, float maxLength, float startOffset, float endPadding) {
@@ -75,34 +75,15 @@ void ArrowIndicator::SetPullArrowTuning(float lengthScale, float minLength, floa
     pullEndPadding = std::max(0.0f, endPadding);
 }
 
-//=============================== Arrow Rendering Math Helpers ====================================
+//=========================== Arrow Rendering Helpers =============================
 
-ArrowIndicator::FloatPoint ArrowIndicator::Add(FloatPoint a, FloatPoint b) {return {a.x + b.x, a.y + b.y};}
-
-ArrowIndicator::FloatPoint ArrowIndicator::Sub(FloatPoint a, FloatPoint b) { return {a.x - b.x, a.y - b.y};}
-
-// Scale distance while keeping direction
-ArrowIndicator::FloatPoint ArrowIndicator::Mul(FloatPoint a, float scalar) {
-    return {a.x * scalar, a.y * scalar};
-}
-
-// Distance from (0,0) to (x,y)
-float ArrowIndicator::Length(FloatPoint a) {return std::sqrt((a.x * a.x) + (a.y * a.y));}
-
-// Normalize to float vector
-ArrowIndicator::FloatPoint ArrowIndicator::Normalize(FloatPoint a) const {
-    float length = Length(a);
-    if (length <= epsilon) return {0.0f, 0.0f};
-    return {a.x / length, a.y / length};
-}
-
-// Body Center in world coordinates
-ArrowIndicator::FloatPoint ArrowIndicator::BodyCenter(const RigidBody& body){
+// Body center in world
+Vector2 ArrowIndicator::BodyCenter(const RigidBody& body){
     return {body.Position.x + (body.Width * 0.5f), body.Position.y + (body.Height * 0.5f)};
 }
 
 // Convert world point to screen point
-SDL_Point ArrowIndicator::ToScreenPoint(const Camera& cam, FloatPoint worldPoint) {
+SDL_Point ArrowIndicator::ToScreenPoint(const Camera& cam, Vector2 worldPoint) {
     return {cam.applyX(worldPoint.x), (int)std::lround(worldPoint.y)};
 }
 
@@ -130,24 +111,24 @@ void ArrowIndicator::DrawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_P
     }
 }
 
-void ArrowIndicator::DrawArrow(SDL_Renderer* renderer, const Camera& cam, FloatPoint start, FloatPoint end, 
+void ArrowIndicator::DrawArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 start, Vector2 end,
                                float headLength, float headWidth, int thickness) const {
 
-    FloatPoint axis = Sub(end, start);
-    float axisLength = Length(axis);
+    Vector2 axis = end - start;
+    float axisLength = axis.Magnitude();
     if (axisLength < 6.0f) return; // Don't draw any arrows that are too short
 
-    // Unit direction of arrow and its perpendicular vector for arrowhead
-    FloatPoint dir = Normalize(axis);
-    FloatPoint perp = {-dir.y, dir.x};
+   
+    Vector2 dir = axis / axisLength;  // Normalize direction
+    Vector2 perp = {-dir.y, dir.x}; // Used for arrow head width
 
     // Keep arrowhead proportional so short arrows don't get oversized heads
     float clampedHeadLength = std::min(headLength, axisLength * 0.45f);
     float clampedHeadWidth = std::min(headWidth, clampedHeadLength * 0.75f);
 
     // Compute the two wing points of the arrowhead
-    FloatPoint left = Add(Sub(end, Mul(dir, clampedHeadLength)), Mul(perp, clampedHeadWidth));
-    FloatPoint right = Sub(Sub(end, Mul(dir, clampedHeadLength)), Mul(perp, clampedHeadWidth));
+    Vector2 left = (end - (dir * clampedHeadLength)) + (perp * clampedHeadWidth);
+    Vector2 right = (end - (dir * clampedHeadLength)) - (perp * clampedHeadWidth);
 
     // Convert world points to screen before drawing
     SDL_Point startScreen = ToScreenPoint(cam, start);
@@ -156,7 +137,7 @@ void ArrowIndicator::DrawArrow(SDL_Renderer* renderer, const Camera& cam, FloatP
     SDL_Point rightScreen = ToScreenPoint(cam, right);
 
     // Draw shaft and arrowhead
-    DrawThickLine(renderer, startScreen, endScreen, thickness); // Arrow shaft
+    DrawThickLine(renderer, startScreen, endScreen, thickness);
     DrawThickLine(renderer, endScreen, leftScreen, thickness); // Left head
     DrawThickLine(renderer, endScreen, rightScreen, thickness); // Right head
 }
@@ -175,58 +156,61 @@ void ArrowIndicator::DrawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(renderer, arrowRed, arrowGreen, arrowBlue, arrowAlpha);
 
-    FloatPoint playerCenter = BodyCenter(*player.Body);
+    Vector2 playerCenter = BodyCenter(*player.Body);
     float playerRadius = std::max(player.Body->Width, player.Body->Height) * 0.5f;
-    // Weighted sum used to estimate "net" recoil direction during push.
-    FloatPoint recoilAccumulator = {0.0f, 0.0f};
+    Vector2 recoilAccumulator = {0.0f, 0.0f};
 
     for (RigidBody* object : metalObjects) {
         if (object == nullptr || object == player.Body) continue;
 
-        FloatPoint objectCenter = BodyCenter(*object);
-        FloatPoint toPlayerRaw = Sub(playerCenter, objectCenter); // Direction from object -> player
+        Vector2 objectCenter = BodyCenter(*object);
+        Vector2 toPlayerRaw = playerCenter - objectCenter; // Direction from object -> Player
         toPlayerRaw.y *= verticalDirectionDamping; // Damp vertical influence so arrows stay relatively horizontal
-        FloatPoint toPlayer = Normalize(toPlayerRaw);
-        float distance = Length(Sub(playerCenter, objectCenter)); 
+        float toPlayerLength = toPlayerRaw.Magnitude();
+        if (toPlayerLength <= epsilon) continue;
+        Vector2 toPlayer = toPlayerRaw / toPlayerLength;
+        float distance = playerCenter.DistanceTo(objectCenter);
         if (distance <= epsilon) continue;
 
         if (pushing) {
-            FloatPoint playerToObject = Mul(toPlayer, -1.0f);
+            Vector2 playerToObject = toPlayer * -1.0f;
             float weight = 1.0f / std::max(recoilWeightMinDistance, distance);
-            recoilAccumulator = Add(recoilAccumulator, Mul(playerToObject, weight)); // Approximate net recoil direction all affected metal objects
+            recoilAccumulator += playerToObject * weight; // Approximate net recoil direction all affected metal objects
         }
 
         float objectRadius = std::max(object->Width, object->Height) * 0.5f;
 
         if (pulling) {
             // Pull arrow starts near object surface and points toward player
-            FloatPoint start = Add(objectCenter, Mul(toPlayer, objectRadius + pullStartOffset));
+            Vector2 start = objectCenter + (toPlayer * (objectRadius + pullStartOffset));
             float desiredLength = std::clamp(distance * pullArrowLengthScale, minPullArrowLength, maxPullArrowLength);
             float maxAvailableLength = std::max(0.0f, distance - (objectRadius + pullStartOffset) - (playerRadius + pullEndPadding));
 
             // Clamp pull arrow so it stays between object and player without overlapping
             float pullArrowLength = std::min(desiredLength, maxAvailableLength);
             if (pullArrowLength > epsilon) {
-                FloatPoint end = Add(start, Mul(toPlayer, pullArrowLength));
+                Vector2 end = start + (toPlayer * pullArrowLength);
                 DrawArrow(renderer, cam, start, end, objectArrowHeadLength, objectArrowHeadWidth, objectArrowThickness);
             }
             continue;
         }
 
         // Push arrow starts on far side of object and points away from player
-        FloatPoint awayFromPlayer = Mul(toPlayer, -1.0f);
-        FloatPoint start = Add(objectCenter, Mul(awayFromPlayer, objectRadius + 6.0f));
+        Vector2 awayFromPlayer = toPlayer * -1.0f;
+        Vector2 start = objectCenter + (awayFromPlayer * (objectRadius + 6.0f));
         float arrowLength = std::clamp(distance * pushArrowLengthScale, minPushArrowLength, maxPushArrowLength);
-        FloatPoint end = Add(start, Mul(awayFromPlayer, arrowLength));
+        Vector2 end = start + (awayFromPlayer * arrowLength);
         DrawArrow(renderer, cam, start, end, objectArrowHeadLength, objectArrowHeadWidth, objectArrowThickness);
     }
 
     if (pushing) {
         // Recoil is opposite of accumulated push direction
-        FloatPoint recoilDirection = Normalize(Mul(recoilAccumulator, -1.0f));
-        if (Length(recoilDirection) > epsilon) {
-            FloatPoint start = Add(playerCenter, Mul(recoilDirection, playerRadius + 5.0f));
-            FloatPoint end = Add(start, Mul(recoilDirection, recoilArrowLength));
+        Vector2 recoilVector = recoilAccumulator * -1.0f;
+        float recoilLength = recoilVector.Magnitude();
+        if (recoilLength > epsilon) {
+            Vector2 recoilDirection = recoilVector / recoilLength;
+            Vector2 start = playerCenter + (recoilDirection * (playerRadius + 5.0f));
+            Vector2 end = start + (recoilDirection * recoilArrowLength);
             DrawArrow(renderer, cam, start, end, recoilArrowHeadLength, recoilArrowHeadWidth, recoilArrowThickness);
         }
     }

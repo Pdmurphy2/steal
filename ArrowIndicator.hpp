@@ -11,6 +11,7 @@ References:
 
 #include <SDL2/SDL.h>
 #include <vector>
+#include "Math.hpp"
 
 class Camera;
 class Player;
@@ -29,12 +30,6 @@ public:
     void SetRecoilArrowStyle(float headLength, float headWidth, int thickness, float arrowLength);
     void SetPushArrowTuning(float lengthScale, float minLength, float maxLength, float recoilWeightMinDistance);
     void SetPullArrowTuning(float lengthScale, float minLength, float maxLength, float startOffset, float endPadding);
-
-protected:
-    struct FloatPoint {
-        float x = 0.0f;
-        float y = 0.0f;
-    };
 
 private:
     float verticalDirectionDamping;
@@ -71,15 +66,10 @@ private:
     float pullEndPadding;
 
     // Arrow Rendering Math Helpers
-    static FloatPoint Add(FloatPoint a, FloatPoint b);
-    static FloatPoint Sub(FloatPoint a, FloatPoint b);
-    static FloatPoint Mul(FloatPoint a, float scalar);
-    static float Length(FloatPoint a);
-    FloatPoint Normalize(FloatPoint a) const;
-    static FloatPoint BodyCenter(const RigidBody& body);
-    static SDL_Point ToScreenPoint(const Camera& cam, FloatPoint worldPoint);
+    static Vector2 BodyCenter(const RigidBody& body);
+    static SDL_Point ToScreenPoint(const Camera& cam, Vector2 worldPoint);
 
     // Draw helpers
     static void DrawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_Point to, int thickness);
-    void DrawArrow(SDL_Renderer* renderer, const Camera& cam, FloatPoint start, FloatPoint end, float headLength, float headWidth, int thickness) const;
+    void DrawArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 start, Vector2 end, float headLength, float headWidth, int thickness) const;
 };
