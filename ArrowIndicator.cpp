@@ -84,7 +84,7 @@ Vector2 ArrowIndicator::BodyCenter(const RigidBody& body){
 
 // Convert world point to screen point
 SDL_Point ArrowIndicator::ToScreenPoint(const Camera& cam, Vector2 worldPoint) {
-    return {cam.applyX(worldPoint.x), (int)std::lround(worldPoint.y)};
+    return {cam.convertWorldCoordinates(worldPoint.x), (int)std::lround(worldPoint.y)};
 }
 
 //================================= Draw Methods =============================================

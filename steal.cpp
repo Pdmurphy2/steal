@@ -56,7 +56,7 @@ int main(int argc, char* args[]) {
 
     Camera cam(SCREEN_W, SCREEN_H); // Camera screen size (pixels)
     cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level (pixels)
-    cam.setMaxSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
+    cam.setMaxLookAheadSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
     ArrowIndicator arrowIndicator;
     Collectible crown(renderer, "crown.bmp", 250, 320);
 
@@ -87,15 +87,16 @@ int main(int argc, char* args[]) {
         Physics::GetInstance().Update(1.0/60.0);
         player.Update(1.0/60.0);
         crown.Update(*player.Body);
-        cam.update(player.Body->Position.x + 16.0f, player.Body->Velocity.x, 1.0/60.0); // + 16.0f is to account for player's 32 width
+        float playerCenterX = player.Body->Position.x + (player.Body->Width * 0.5f);
+        cam.update(playerCenterX, player.Body->Velocity.x, 1.0/60.0);
 
         SDL_SetRenderDrawColor(renderer, 150, 0, 0, 0xFF);
         SDL_RenderClear(renderer);
 
         // Draw blocks in the level
         for (const auto &blockWorldRect : blocksWorld) {
-            // Convert block from world space to screen space using the cam.apply()
-            SDL_Rect blockScreenRect = cam.apply(blockWorldRect);
+            // Convert block from world space to screen space using camera conversion.
+            SDL_Rect blockScreenRect = cam.convertRectCoordinates(blockWorldRect);
             
             // Skip drawing if the block is fully off screen
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
@@ -110,8 +111,8 @@ int main(int argc, char* args[]) {
         }
         // Draw metal objects
         for (RigidBody rb : MetalObjects) {
-            // Convert block from world space to screen space using the cam.apply()
-            SDL_Rect blockScreenRect = cam.apply(rb.GetRect());
+            // Convert block from world space to screen space using camera conversion.
+            SDL_Rect blockScreenRect = cam.convertRectCoordinates(rb.GetRect());
             
             // Skip drawing if the block is fully off screen
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;

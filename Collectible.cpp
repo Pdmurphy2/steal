@@ -22,7 +22,7 @@ void Collectible::Update(RigidBody& playerBody) {
 void Collectible::Draw(const Camera& cam) {
     if (isCollected) return;
 
-    sprite.Move(cam.applyX((float)worldBounds.x), worldBounds.y);
+    sprite.Move(cam.convertWorldCoordinates((float)worldBounds.x), worldBounds.y);
     sprite.Draw();
 }
 
