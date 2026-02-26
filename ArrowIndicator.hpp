@@ -24,7 +24,7 @@ public:
     void DrawMagnetArrows(SDL_Renderer* renderer, const Camera& cam, const Player& player, const std::vector<RigidBody*>& metalObjects) const;
 
     // Setters
-    void SetDirectionTuning(float verticalDirectionDamping, float epsilon);
+    void SetDirectionTuning(float verticalDirectionDamping, float minimumVectorLength);
     void SetArrowColor(Uint8 red, Uint8 green, Uint8 blue, Uint8 alpha = 255);
     void SetObjectArrowStyle(float headLength, float headWidth, int thickness);
     void SetRecoilArrowStyle(float headLength, float headWidth, int thickness, float arrowLength);
@@ -33,7 +33,7 @@ public:
 
 private:
     float verticalDirectionDamping;
-    float epsilon;
+    float minimumVectorLength;
 
     // RGB arrow colors
     Uint8 arrowRed;
