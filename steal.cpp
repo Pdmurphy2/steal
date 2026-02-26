@@ -5,6 +5,7 @@
 #include "RigidBody.hpp"
 #include "Physics.hpp"
 #include "ArrowIndicator.hpp"
+#include "Collectible.hpp"
 #include "Global.h"
 
 using namespace std;
@@ -57,6 +58,7 @@ int main(int argc, char* args[]) {
     cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level (pixels)
     cam.setMaxSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
     ArrowIndicator arrowIndicator;
+    Collectible crown(renderer, "crown.bmp", 250, 320);
 
     // Blocks to show that side scrolling works
     SDL_Rect blocksWorld[] = {
@@ -84,6 +86,7 @@ int main(int argc, char* args[]) {
 
         Physics::GetInstance().Update(1.0/60.0);
         player.Update(1.0/60.0);
+        crown.Update(*player.Body);
         cam.update(player.Body->Position.x + 16.0f, player.Body->Velocity.x, 1.0/60.0); // + 16.0f is to account for player's 32 width
 
         SDL_SetRenderDrawColor(renderer, 150, 0, 0, 0xFF);
@@ -123,6 +126,7 @@ int main(int argc, char* args[]) {
         }
 
         arrowIndicator.DrawMagnetArrows(renderer, cam, player, Physics::GetInstance().MetalObjects);
+        crown.Draw(cam);
         player.Draw(&cam);
 
         // Present renderer
