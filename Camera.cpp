@@ -5,7 +5,32 @@
 
 using namespace std;
 
-Camera::Camera(int screen_w, int screen_h) : screen_width(screen_w), screen_height(screen_h) {}
+Camera::Camera(int screen_w, int screen_h) {
+    screen_width = screen_w;
+    screen_height = screen_h;
+    world_width = 0;
+    world_height = 0;
+
+    cameraX = 0.0f;
+    lookAhead = 0.0f;
+    lookAheadDist = 100.0f;
+
+    startThreshold = 24.0f;
+    stopThreshold = 12.0f;
+    maxSpeed = 400.0f;
+
+    turnDelay = 0.6f;
+    turnTimer = 0.0f;
+
+    lookAheadSmooth = 8.0f;
+    smoothSpeed = 7.0f;
+    recenterSmooth = 5.0f;
+    reverseLookDamping = 0.2f;
+
+    facingDir = DIRECTION_STOPPED;
+    pendingDir = DIRECTION_STOPPED;
+    moveDir = DIRECTION_STOPPED;
+}
 
 
 void Camera::setScreenSize(int w, int h) { 
@@ -24,17 +49,17 @@ void Camera::setLookAhead(float pixels) {lookAheadDist = pixels;}
 
 void Camera::setFollowSmooth(float speed) {smoothSpeed = speed;}
 
-void Camera::setStartThreshold(float startThreshold) {
-    this->startThreshold = max<float>(0.0, startThreshold);
-    if (this->startThreshold < this->stopThreshold) {
-        this->stopThreshold = this->startThreshold;
+void Camera::setStartThreshold(float start) {
+    startThreshold = std::max(0.0f, start);
+    if (startThreshold < stopThreshold) {
+        stopThreshold = startThreshold;
     }
 }
 
-void Camera::setStopThreshold(float stopThreshold) {
-    this->stopThreshold = max<float>(0.0, stopThreshold);
-    if (this->startThreshold < this->stopThreshold) {
-        this->startThreshold = this->stopThreshold;
+void Camera::setStopThreshold(float stop) {
+    stopThreshold = std::max(0.0f, stop);
+    if (startThreshold < stopThreshold) {
+        startThreshold = stopThreshold;
     }
 }
 
@@ -53,7 +78,7 @@ void Camera::setRecenterSmooth(float speed) {recenterSmooth = speed;}
 
 void Camera::setLookSmooth(float speed) {lookAheadSmooth = speed;}
 
-void Camera::setMaxLookAheadSpeed(float pixelsPerSec) {maxSpeed = max<float>(0.0, pixelsPerSec);}
+void Camera::setMaxLookAheadSpeed(float speed) {maxSpeed = max<float>(0.0, speed);}
 
 // Camera X in world space
 float Camera::getCameraX() const {return cameraX;}
@@ -73,18 +98,17 @@ void Camera::update(float targetX, float targetVx, float dt) {
     if (dt <= 0.0) return;
 
     int currentMoveDirection = movementDir(targetVx);
-    float speedScale = movementSpeedScale(targetVx); 
+    float speedScale = movementSpeedScale(targetVx); // 0-1 scale
     float desiredOffset = updateDesiredOffset(currentMoveDirection, speedScale, dt);
     bool recentering = (desiredOffset == 0.0);
     float speed = recentering ? recenterSmooth : lookAheadSmooth;
     bool reversingLook = (lookAhead * desiredOffset < 0.0);
     
-    // Reverse camera
+    // Slow down reversal flips
     if (reversingLook) speed *= reverseLookDamping; // Less jarring transition
     lookAhead = smoothToward(lookAhead, desiredOffset, speed, dt);
     
-    float desiredX = (targetX - halfScreenWidth()) + lookAhead;
-
+    float desiredX = (targetX - halfScreenWidth()) + lookAhead; // center target then lead offset
     if (world_width > 0) {desiredX = clamp<float>(desiredX, 0.0, maxCameraX());}
 
     cameraX = smoothToward(cameraX, desiredX, smoothSpeed, dt);
@@ -171,7 +195,7 @@ float Camera::movementSpeedScale(float vx) const {
     return clamp<float>(s, 0.0, 1.0);
 }
 
-// Camera stays within intended area
+// Camera stays within world X bounds
 float Camera::maxCameraX() const { 
     return max<float>(0.0, (float)world_width - (float)screen_width);
 }

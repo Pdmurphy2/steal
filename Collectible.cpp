@@ -6,11 +6,13 @@
 Collectible::Collectible(SDL_Renderer* renderer, const std::string& spriteName, int worldX, int worldY)
     : sprite(renderer, spriteName), rect{worldX, worldY, 0, 0} {
     Vector2 spriteSize = sprite.Size();
+
+    // For SDL_HasIntersection
     rect.w = (int)spriteSize.x;
     rect.h = (int)spriteSize.y;
 }
 
-void Collectible::update(RigidBody& playerBody) {
+void Collectible::checkCollectedBy(RigidBody& playerBody) {
     if (collected) return;
 
     SDL_Rect playerRect = playerBody.GetRect();
@@ -22,7 +24,7 @@ void Collectible::update(RigidBody& playerBody) {
 void Collectible::draw(const Camera& cam) {
     if (collected) return;
 
-    sprite.Move(cam.worldToScreenX((float)rect.x), rect.y);
+    sprite.Move(cam.worldToScreenX((float)rect.x), rect.y); // Place before drawing
     sprite.Draw();
 }
 

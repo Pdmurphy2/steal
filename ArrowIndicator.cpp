@@ -60,11 +60,11 @@ void ArrowIndicator::setRecoilArrowStyle(float headLength, float headWidth, int 
     recoilArrowLength = std::max(0.0f, arrowLength);
 }
 
-void ArrowIndicator::setPushArrowTuning(float lengthScale, float minLength, float maxLength, float recoilWeightMinDistance) {
+void ArrowIndicator::setPushArrowTuning(float lengthScale, float minLength, float maxLength, float newRecoilWeightMinDistance) {
     pushArrowLengthScale = std::max(0.0f, lengthScale);
     minPushArrowLength = std::max(0.0f, minLength);
     maxPushArrowLength = std::max(minPushArrowLength, maxLength);
-    this->recoilWeightMinDistance = std::max(0.000001f, recoilWeightMinDistance);
+    recoilWeightMinDistance = std::max(0.000001f, newRecoilWeightMinDistance);
 }
 
 void ArrowIndicator::setPullArrowTuning(float lengthScale, float minLength, float maxLength, float startOffset, float endPadding) {
@@ -95,19 +95,19 @@ void ArrowIndicator::drawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_P
         return;
     }
 
-    int deltaX = std::abs(to.x - from.x);
-    int deltaY = std::abs(to.y - from.y);
-    bool isLineMoreHorizontal = deltaX >= deltaY;
+    int run = std::abs(to.x - from.x);
+    int rise = std::abs(to.y - from.y);
+    bool isLineMoreHorizontal = run >= rise; // check slope
 
     int firstOffset = -(thickness / 2);
     int lastOffset = firstOffset + thickness - 1;
     
-    // Draw parallel lines around the center line.
+    // Draw parallel lines around the center line
     for (int lineOffset = firstOffset; lineOffset <= lastOffset; ++lineOffset) {
         if (isLineMoreHorizontal) {
-            SDL_RenderDrawLine(renderer, from.x, from.y + lineOffset, to.x, to.y + lineOffset);
+            SDL_RenderDrawLine(renderer, from.x, from.y + lineOffset, to.x, to.y + lineOffset); // offset y
         } else {
-            SDL_RenderDrawLine(renderer, from.x + lineOffset, from.y, to.x + lineOffset, to.y);
+            SDL_RenderDrawLine(renderer, from.x + lineOffset, from.y, to.x + lineOffset, to.y); // offset x
         }
     }
 }
@@ -115,31 +115,34 @@ void ArrowIndicator::drawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_P
 void ArrowIndicator::drawArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 start, Vector2 end,
                                float headLength, float headWidth, int thickness) const {
 
-    Vector2 axis = end - start;
-    float axisLength = axis.Magnitude();
-    if (axisLength < 6.0f) return; // Skip short arrows
+    const float HEAD_LENGTH_TO_ARROW_RATIO = 0.45f;
+    const float HEAD_WIDTH_TO_HEAD_LENGTH_RATIO = 0.75f;
 
-    Vector2 dir = axis / axisLength;  // Normalize direction
+    Vector2 directionVector = end - start;
+    float directionLength = directionVector.Magnitude();
+    if (directionLength < 6.0f) return; // Skip short arrows
+
+    Vector2 dir = directionVector / directionLength;  // Normalize direction
     Vector2 perp = {-dir.y, dir.x};   // Perpendicular for arrow head width
 
     // Keep arrowhead proportional so short arrows don't get oversized heads
-    float clampedHeadLength = std::min(headLength, axisLength * 0.45f);
-    float clampedHeadWidth = std::min(headWidth, clampedHeadLength * 0.75f);
+    float clampedHeadLength = std::min(headLength, directionLength * HEAD_LENGTH_TO_ARROW_RATIO);
+    float clampedHeadWidth = std::min(headWidth, clampedHeadLength * HEAD_WIDTH_TO_HEAD_LENGTH_RATIO);
 
     // Compute the two wing points of the arrowhead
-    Vector2 left = (end - (dir * clampedHeadLength)) + (perp * clampedHeadWidth);
-    Vector2 right = (end - (dir * clampedHeadLength)) - (perp * clampedHeadWidth);
+    Vector2 leftWingPoint = (end - (dir * clampedHeadLength)) + (perp * clampedHeadWidth);
+    Vector2 rightWingPoint = (end - (dir * clampedHeadLength)) - (perp * clampedHeadWidth);
 
     // Convert world points to screen before drawing
     SDL_Point startScreen = toScreenPoint(cam, start);
     SDL_Point endScreen = toScreenPoint(cam, end);
-    SDL_Point leftScreen = toScreenPoint(cam, left);
-    SDL_Point rightScreen = toScreenPoint(cam, right);
+    SDL_Point leftWingScreen = toScreenPoint(cam, leftWingPoint);
+    SDL_Point rightWingScreen = toScreenPoint(cam, rightWingPoint);
 
-    // Draw shaft and two arrow-head wings.
+    // Draw shaft and two arrow-head wings
     drawThickLine(renderer, startScreen, endScreen, thickness);
-    drawThickLine(renderer, endScreen, leftScreen, thickness);
-    drawThickLine(renderer, endScreen, rightScreen, thickness);
+    drawThickLine(renderer, endScreen, leftWingScreen, thickness);
+    drawThickLine(renderer, endScreen, rightWingScreen, thickness);
 }
 
 void ArrowIndicator::drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam, const Player& player, 
@@ -147,12 +150,12 @@ void ArrowIndicator::drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
 
     if (renderer == nullptr || player.Body == nullptr) return;
 
-    // Only one state should be active to draw arrows
+    // Determine push / pull
     const bool pulling = player.MetalPull && !player.MetalPush;
     const bool pushing = player.MetalPush && !player.MetalPull;
     if (!pulling && !pushing) return;
 
-    // Set color
+    // Set color / blend
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(renderer, arrowRed, arrowGreen, arrowBlue, arrowAlpha);
 
@@ -167,12 +170,17 @@ void ArrowIndicator::drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
         Vector2 toPlayerRaw = playerCenter - objectCenter; // Direction from object to player
         toPlayerRaw.y *= verticalDirectionDamping; // Damp vertical influence so arrows stay relatively horizontal
         float toPlayerLength = toPlayerRaw.Magnitude();
+
+        // 
         if (toPlayerLength <= minVectorLength) continue;
         Vector2 toPlayer = toPlayerRaw / toPlayerLength;
+
+        //
         float distance = playerCenter.DistanceTo(objectCenter);
         if (distance <= minVectorLength) continue;
 
         if (pushing) {
+            // accumulate recoil contribution
             Vector2 playerToObject = toPlayer * -1.0f;
             float weight = 1.0f / std::max(recoilWeightMinDistance, distance);
             recoilAccumulator += playerToObject * weight;
@@ -186,7 +194,7 @@ void ArrowIndicator::drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
             float desiredLength = std::clamp(distance * pullArrowLengthScale, minPullArrowLength, maxPullArrowLength);
             float maxAvailableLength = std::max(0.0f, distance - (objectRadius + pullStartOffset) - (playerRadius + pullEndPadding));
 
-            // Clamp pull arrow so it stays between object and player without overlapping
+            // Final pull length
             float pullArrowLength = std::min(desiredLength, maxAvailableLength);
             if (pullArrowLength > minVectorLength) {
                 Vector2 end = start + (toPlayer * pullArrowLength);
@@ -204,7 +212,7 @@ void ArrowIndicator::drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
     }
 
     if (pushing) {
-        // Recoil is opposite of accumulated push direction
+        // Recoil arrow is opposite of accumulated push direction
         Vector2 recoilVector = recoilAccumulator * -1.0f;
         float recoilLength = recoilVector.Magnitude();
         if (recoilLength > minVectorLength) {

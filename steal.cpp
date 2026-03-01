@@ -86,7 +86,7 @@ int main(int argc, char* args[]) {
 
         Physics::GetInstance().Update(1.0/60.0);
         player.Update(1.0/60.0);
-        crown.update(*player.Body);
+        crown.checkCollectedBy(*player.Body);
         float playerCenterX = player.Body->Position.x + (player.Body->Width * 0.5f);
         cam.update(playerCenterX, player.Body->Velocity.x, 1.0/60.0);
 

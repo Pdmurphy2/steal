@@ -17,40 +17,23 @@ class Camera {
 public:
 
     Camera(int screen_w, int screen_h);
-
-    void setScreenSize(int w, int h);
-
-    void setWorldSize(int world_w, int world_h);
-
-    void setLookAhead(float pixels);
-
-    void setFollowSmooth(float speed);
-
-    void setStartThreshold(float startThreshold); // Look ahead when player reaches start velocity
-
-    void setStopThreshold(float stopThreshold); // Look ahead stops when player reaches stop velocity
-
-    void setMoveThresholds(float start, float stop);
-
-    void setTurnDelay(float seconds);
-
-    void setRecenterSmooth(float speed);
-
-    void setLookSmooth(float speed);
-
-    void setMaxLookAheadSpeed(float pixelsPerSec);
-
-    float getCameraX() const; // camera X in world
-
-    void snapTo(float targetX);
-
-    void update(float targetX, float targetVx, float dt);
-
-    // Convert world rect to screen
-    SDL_Rect worldToScreenRect(const SDL_Rect& worldRect) const;
-
-    // Convert world x to screen
-    int worldToScreenX(float worldX) const;
+        void setScreenSize(int w, int h);
+        void setWorldSize(int world_w, int world_h);
+        void setLookAhead(float pixels);
+        void setFollowSmooth(float speed);
+        void setStartThreshold(float startThreshold); // Look ahead when player reaches start velocity
+        void setStopThreshold(float stopThreshold); // Look ahead stops when player reaches stop velocity
+        void setMoveThresholds(float start, float stop);
+        void setTurnDelay(float seconds);
+        void setRecenterSmooth(float speed);
+        void setLookSmooth(float speed);
+        void setMaxLookAheadSpeed(float pixelsPerSec);
+        float getCameraX() const; // camera X in world
+             
+        SDL_Rect worldToScreenRect(const SDL_Rect& worldRect) const;  // Convert world rect to screen
+        int worldToScreenX(float worldX) const;  // Convert world x to screen
+        void snapTo(float targetX);
+        void update(float targetX, float targetVx, float dt);
     
 private:
     
@@ -75,28 +58,27 @@ private:
     void clampToWorldBounds();
 
 
-    int screen_width = 0, screen_height = 0; 
-    int world_width = 0, world_height = 0;
+    int screen_width, screen_height;
+    int world_width, world_height;
 
-    float cameraX = 0.0;
-    float lookAhead = 0.0; // Look ahead offset
-    float lookAheadDist = 100.0; // Max look ahead
+    float cameraX;
+    float lookAhead; // Look ahead offset
+    float lookAheadDist; // Max look ahead
 
-    float startThreshold = 24.0;
-    float stopThreshold = 12.0;
-    float maxSpeed = 400.0;
+    float startThreshold;
+    float stopThreshold;
+    float maxSpeed;
 
+    float turnDelay;
+    float turnTimer;
 
-    float turnDelay = 0.6; 
-    float turnTimer = 0.0;
-
-    float lookAheadSmooth = 8.0; 
-    float smoothSpeed = 7.0;
-    float recenterSmooth = 5.0;
-    float reverseLookDamping = 0.2;
+    float lookAheadSmooth;
+    float smoothSpeed;
+    float recenterSmooth;
+    float reverseLookDamping;
     
-    int   facingDir = 0; 
-    int   pendingDir = 0; // Direction for turning camera around
-    int   moveDir = 0; 
+    int facingDir;
+    int pendingDir; // Direction for turning camera around
+    int moveDir;
 
 };
