@@ -135,7 +135,7 @@ int Camera::movementDir(float playerVelocityX) {
     float absVelocityX = fabs(playerVelocityX);
 
     if (moveDir == DIRECTION_STOPPED) {
-        if (absVelocityX >= startThreshold) { // Check if they are moving above startThreshold
+        if (absVelocityX >= startThreshold) {
             moveDir = (playerVelocityX >= 0.0) ? DIRECTION_RIGHT : DIRECTION_LEFT;
         }
         return moveDir;
