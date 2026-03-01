@@ -171,11 +171,11 @@ void ArrowIndicator::drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
         toPlayerRaw.y *= verticalDirectionDamping; // Damp vertical influence so arrows stay relatively horizontal
         float toPlayerLength = toPlayerRaw.Magnitude();
 
-        // 
+        // skip tiny direction
         if (toPlayerLength <= minVectorLength) continue;
         Vector2 toPlayer = toPlayerRaw / toPlayerLength;
 
-        //
+        // skip tiny distance
         float distance = playerCenter.DistanceTo(objectCenter);
         if (distance <= minVectorLength) continue;
 
