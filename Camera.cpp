@@ -109,7 +109,6 @@ void Camera::update(float targetX, float targetVx, float dt) {
     lookAhead = smoothToward(lookAhead, desiredOffset, speed, dt);
     
     float desiredX = (targetX - halfScreenWidth()) + lookAhead; // center target then lead offset
-    if (world_width > 0) {desiredX = clamp<float>(desiredX, 0.0, maxCameraX());}
 
     cameraX = smoothToward(cameraX, desiredX, smoothSpeed, dt);
     clampToWorldBounds();
