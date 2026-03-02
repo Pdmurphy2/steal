@@ -31,6 +31,13 @@ public:
     void setPullArrowTuning(float lengthScale, float minLength, float maxLength, float startOffset, float endPadding);
 
 private:
+    struct ArrowData {
+        Vector2 objectCenter = {0.0f, 0.0f};
+        Vector2 objectToPlayerDirection = {0.0f, 0.0f};
+        float objectToPlayerDistance = 0.0f;
+        float objectRadius = 0.0f;
+    };
+
     float verticalDirectionDamping;
     float minVectorLength;
 
@@ -67,8 +74,12 @@ private:
     // Arrow Rendering Math Helpers
     static Vector2 bodyCenter(const RigidBody& body);
     static SDL_Point toScreenPoint(const Camera& cam, Vector2 worldPoint);
+    bool buildArrowData(const Vector2& playerCenter, const RigidBody& object, ArrowData& arrowData) const;
 
     // Draw helpers
     static void drawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_Point to, int thickness);
     void drawArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 start, Vector2 end, float headLength, float headWidth, int thickness) const;
+    void drawPullArrow(SDL_Renderer* renderer, const Camera& cam, const ArrowData& arrowData, float playerRadius) const;
+    void drawPushArrow(SDL_Renderer* renderer, const Camera& cam, const ArrowData& arrowData) const;
+    void drawRecoilArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 playerCenter, float playerRadius, Vector2 recoilAccumulator) const;
 };

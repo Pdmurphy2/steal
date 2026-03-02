@@ -4,7 +4,7 @@
 #include "RigidBody.hpp"
 
 Collectible::Collectible(SDL_Renderer* renderer, const std::string& spriteName, int worldX, int worldY)
-    : sprite(renderer, spriteName), rect{worldX, worldY, 0, 0} {
+    : sprite(renderer, spriteName), rect{worldX, worldY, 0, 0}, collected(false) {
     Vector2 spriteSize = sprite.Size();
 
     // For SDL_HasIntersection

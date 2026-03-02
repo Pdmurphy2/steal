@@ -17,5 +17,5 @@ public:
 private:
     Sprite sprite;
     SDL_Rect rect;
-    bool collected = false;
+    bool collected;
 };
