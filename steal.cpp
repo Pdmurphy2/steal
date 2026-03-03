@@ -46,6 +46,8 @@ int main(int argc, char* args[]) {
     SDL_Event event;
     Player player = Player("Player.bmp", renderer);
     RigidBody box = RigidBody({200, 390}, 80, 40, true, false);
+    RigidBody box1 = RigidBody({500, 360}, 80, 80, true, false);
+    RigidBody box2 = RigidBody({900, 420}, 120, 20, true, false);
     RigidBody floor = RigidBody({0, LEVEL_H - 10}, LEVEL_W, 10, true, false);
     RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true, false);
     RigidBody rightWall = RigidBody({LEVEL_W - 10, 0}, 10, LEVEL_H, true, false);
@@ -90,7 +92,7 @@ int main(int argc, char* args[]) {
         float playerCenterX = player.Body->Position.x + (player.Body->Width * 0.5f);
         cam.update(playerCenterX, player.Body->Velocity.x, 1.0/60.0);
 
-        SDL_SetRenderDrawColor(renderer, 150, 0, 0, 0xFF);
+        SDL_SetRenderDrawColor(renderer, 0x0d, 0, 0, 0xFF);
         SDL_RenderClear(renderer);
 
         // Draw blocks in the level
@@ -102,12 +104,8 @@ int main(int argc, char* args[]) {
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
             
             // Reset fill color for the block
-            SDL_SetRenderDrawColor(renderer, 160, 160, 170, 255);
+            SDL_SetRenderDrawColor(renderer, 0x2c, 0x2a, 0x2a, 255);
             SDL_RenderFillRect(renderer, &blockScreenRect);
-
-            // Draw a black outline on edges
-            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-            SDL_RenderDrawRect(renderer, &blockScreenRect);
         }
         // Draw metal objects
         for (RigidBody rb : MetalObjects) {
@@ -118,11 +116,11 @@ int main(int argc, char* args[]) {
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
             
             // Reset fill color for the block
-            SDL_SetRenderDrawColor(renderer, 55, 55, 55, 255);
+            SDL_SetRenderDrawColor(renderer, 0xFF, 0xEC, 0xE7, 255);
             SDL_RenderFillRect(renderer, &blockScreenRect);
 
             // Draw a black outline on edges
-            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_SetRenderDrawColor(renderer, 0x2c, 0x2a, 0x2a, 255);
             SDL_RenderDrawRect(renderer, &blockScreenRect);
         }
 

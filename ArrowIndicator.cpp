@@ -9,9 +9,10 @@ ArrowIndicator::ArrowIndicator() {
     verticalDirectionDamping = 0.2f;
     minVectorLength = 0.0001f;
 
-    arrowRed = 245;
-    arrowGreen = 70;
-    arrowBlue = 50;
+    //ff2a00
+    arrowRed = 0xff;
+    arrowGreen = 0x2a;
+    arrowBlue = 00;
     arrowAlpha = 255;
 
     objectArrowHeadLength = 10.0f;
