@@ -31,6 +31,7 @@ public:
     Player(std::string filename, SDL_Renderer* renderer);
     float getMaxSpeed() const;
     void Input(SDL_Event event);
+    void Move(float delta);
     void Update(float delta);
     void Draw(Camera* cam);
     void Jump();

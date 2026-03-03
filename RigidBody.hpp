@@ -23,5 +23,6 @@ public:
     Vector2 GetNormal(RigidBody other);
     void AddForce(Vector2 Force);
     void Update(float delta);
+    Vector2 Center();
     SDL_Rect GetRect();
 };

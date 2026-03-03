@@ -52,20 +52,21 @@ void Player::Input(SDL_Event event) {
     }
 }
 
-void Player::Update(float delta) {
+void Player::Move(float delta) {
     //Do not slow the player down if they want to go in the same direction
-    if ((Body->Velocity.x > MAX_SPEED && MovementDirection().x > 0) || (Body->Velocity.x < -MAX_SPEED && MovementDirection().x < 0)) {
-        //Allow the player to coast on their current speed
-    } else {
-        //Move velocity towards where the player wants to go
-        //Don't allow the player to decelerate mid-air
-        if (!Body->Grounded && MovementDirection().Equals({0, 0})) {
+    if ((Body->Velocity.x > MAX_SPEED && MovementDirection().x > 0) || (Body->Velocity.x < -MAX_SPEED && MovementDirection().x < 0))
+        return; //Allow the player to coast on their current speed
 
-        } else {
-            Body->Velocity.x = Vector2(Body->Velocity.x, 0).Lerp(MovementDirection() * MAX_SPEED, delta).x;
-            Body->Velocity.x = Vector2(Body->Velocity.x, 0).MoveTowards(MovementDirection() * MAX_SPEED, delta * ACCELERATION).x;
-        }
-    }
+    if (!Body->Grounded && MovementDirection() == Vector2(0, 0))
+        return; //Don't allow the player to decelerate mid-air
+
+    //Move velocity towards where the player wants to go
+    Body->Velocity.x = Vector2(Body->Velocity.x, 0).Lerp(MovementDirection() * MAX_SPEED, delta).x;
+    Body->Velocity.x = Vector2(Body->Velocity.x, 0).MoveTowards(MovementDirection() * MAX_SPEED, delta * ACCELERATION).x;
+}
+
+void Player::Update(float delta) {
+    Move(delta);
 
     //If pull OR push but not both are held
     if ((MetalPull || MetalPush) && MetalPull != MetalPush) {
@@ -77,8 +78,8 @@ void Player::Update(float delta) {
         if (MetalPull) polarity = -1.0;
 
         for (RigidBody* rbp : Physics::GetInstance().MetalObjects) {
-            Vector2 force = Body->Position.DirectionTo(rbp->Position) * PUSH_FORCE * polarity * delta;
-            force /= Body->Position.DistanceTo(rbp->Position);
+            Vector2 force = Body->Center().DirectionTo(rbp->Center()) * PUSH_FORCE * polarity * delta;
+            force /= Body->Center().DistanceTo(rbp->Center());
             forceApplied += force;
             rbp->AddForce(force);
         }

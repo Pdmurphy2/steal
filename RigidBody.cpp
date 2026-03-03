@@ -109,6 +109,10 @@ void RigidBody::Update(float delta) {
         Velocity = Velocity.Lerp({0, 0}, delta * FRICTION);
 }
 
+Vector2 RigidBody::Center() {
+    return Position + Vector2(Width/2.0, Height/2.0);
+}
+
 SDL_Rect RigidBody::GetRect() {
     return {(int)Position.x, (int)Position.y, (int)Width, (int)Height};
 }

@@ -90,6 +90,12 @@ Vector2& Vector2::operator-=(const Vector2& other) {
     *this = *this - other;
     return *this;
 }
+bool Vector2::operator==(const Vector2& other) {
+    return Equals(other);
+}
+bool Vector2::operator!=(const Vector2& other) {
+    return !Equals(other);
+}
 
 std::ostream& operator<<(std::ostream& os, const Vector2& vect) {
     os << "{" << vect.x << ", " << vect.y << "}";
