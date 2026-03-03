@@ -12,4 +12,6 @@ struct Collision {
     static Collision GetCollision(Line first, Line other);
     static Collision GetCollision(Line first, const RigidBody& other);
     static Collision GetCollision(Line first, const RigidBody& other, Vector2 dimension);
+
+    static Vector2 GetOverlap(const RigidBody& first, const RigidBody& other);
 };

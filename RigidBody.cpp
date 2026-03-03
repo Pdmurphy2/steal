@@ -60,24 +60,60 @@ void RigidBody::Update(float delta) {
     if (PredictedPosition != Position) { //do not bother looking for collisions if the player does not move
         for (RigidBody* prb : Physics::GetInstance().Objects) {
             if (prb == this) continue;
-            Collision col = GetCollision(*prb);
-            if (col.CollisionOccurred) {
-                std::cout << "Collision occurred at: " << col.Point << " facing " << col.Normal << '\n';
-                //if normal is upwards
-                if (col.Normal.Dot({0, -1}) > 0.5) {
-                    Grounded = true;
-                    Floor = prb;
+            if (prb->Static) {
+                Collision col = GetCollision(*prb);
+                if (col.CollisionOccurred) {
+                    //if normal is upwards
+                    if (col.Normal.Dot({0, -1}) > 0.5) {
+                        Grounded = true;
+                        Floor = prb;
+                    }
+                    if (Velocity.Normalized().Dot(col.Normal) < 0) {
+                        Velocity -= Velocity.Project(col.Normal);
+                    }
+    
+                    PredictedPosition += ((col.Point + offset(col.Normal)) - PredictedPosition).Project(col.Normal);
+                    PredictedPosition += col.Normal * LENIENCE_DISTANCE;
                 }
-                if (Velocity.Normalized().Dot(col.Normal) < 0) {
-                    Velocity -= Velocity.Project(col.Normal);
+            } else {
+                //Fall-back to overlap based collision dynamic-dynamic collision
+                Vector2 overlap = Collision::GetOverlap(*this, *prb);
+                if (overlap.x > 0 && overlap.y > 0) {
+                    Vector2 normal = {0, 0};
+                    Vector2 point = {0, 0};
+                    //If overlap is mostly horizontal
+                    if (overlap.x < overlap.y) {
+                        //If other object is to the right: the normal is to the left
+                        if (Position.x < prb->Position.x) {
+                            normal = {-1, 0};
+                            point = {prb->Position.x - Width, Position.y};
+                        }
+                        //If other object is to the left: the normal is to the right
+                        else {
+                            normal = {1, 0};
+                            point = {prb->Position.x + prb->Width, Position.y};
+                        }
+                    } else {
+                        //Otherwise: overlap is mostly vertical
+                        //If other object is below: the normal is upwards
+                        if (Position.y < prb->Position.y) {
+                            Grounded = true;
+                            Floor = prb;
+                            normal = {0, -1};
+                            point = {Position.x, prb->Position.y - Height};
+                        }
+                        //If other object is above: the normal is downwards
+                        else {
+                            normal = {0, 1};
+                            point = {Position.x, prb->Position.y + prb->Height};
+                        }
+                    }
+
+                    PredictedPosition = point + normal * LENIENCE_DISTANCE;
+                    Velocity -= Velocity.Project(normal);
+
+                    prb->AddForce(normal * PUSH_FORCE * delta);
                 }
-
-                PredictedPosition += ((col.Point + offset(col.Normal)) - PredictedPosition).Project(col.Normal);
-                PredictedPosition += col.Normal * LENIENCE_DISTANCE;
-
-                //If the other object is not static: push them away
-                if (!prb->Static)
-                    prb->AddForce(-col.Normal * PUSH_FORCE * delta);
             }
         }
 

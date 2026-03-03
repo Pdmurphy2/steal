@@ -128,7 +128,6 @@ int main(int argc, char* args[]) {
         // Present renderer
         SDL_RenderPresent(renderer);
         SDL_Delay(1000/60); //ms per second / frames per second = ms per frame
-        std::cout << "Player: @" << player.Body->Position << " Vel: " << player.Body->Velocity << '\n';
     }
 
     cleanup(window, renderer);

@@ -23,7 +23,6 @@ public:
 
     RigidBody(Vector2 position, float width, float height, bool _static, bool metal);
     bool operator==(RigidBody& other);
-    Vector2 GetOverlap(const RigidBody& other);
     bool IsColliding(const RigidBody& other);
     Collision GetCollision(const RigidBody& other);
     void AddForce(Vector2 Force);

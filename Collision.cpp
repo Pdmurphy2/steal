@@ -85,3 +85,9 @@ Collision Collision::GetCollision(Line first, const RigidBody& other, Vector2 di
 
     return {false, {0,0}, {0,0}};
 }
+
+Vector2 Collision::GetOverlap(const RigidBody& first, const RigidBody& other) {
+    Vector2 topLeft = {std::max(first.Position.x, other.Position.x), std::max(first.Position.y, other.Position.y)};
+    Vector2 bottomRight = {std::min(first.Position.x + first.Width, other.Position.x + other.Width), std::min(first.Position.y + first.Height, other.Position.y + other.Height)};
+    return bottomRight - topLeft;
+}

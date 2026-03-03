@@ -31,6 +31,11 @@ Vector2& Vector2::Lerp(Vector2 To, float T) {
     *this = Lerp(*this, To, T);
     return *this;
 }
+Vector2& Vector2::Clamp(float Min, float Max) {
+    if (x < Min) x = Min; if (x > Max) x = Max;
+    if (y < Min) y = Min; if (y > Max) y = Max;
+    return *this;
+}
 float Vector2::Magnitude() {
     return std::sqrt(x * x + y * y);
 }

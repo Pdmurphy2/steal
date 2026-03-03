@@ -13,6 +13,7 @@ struct Vector2 {
     Vector2 Project(Vector2 On);
     Vector2 Lerp(Vector2 From, Vector2 To, float T) const;
     Vector2& Lerp(Vector2 To, float T);
+    Vector2& Clamp(float Min, float Max);
     float Magnitude();
     float Length();
     Vector2 Normalized();
