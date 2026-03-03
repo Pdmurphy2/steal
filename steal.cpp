@@ -92,7 +92,7 @@ int main(int argc, char* args[]) {
         float playerCenterX = player.Body->Position.x + (player.Body->Width * 0.5f);
         cam.update(playerCenterX, player.Body->Velocity.x, 1.0/60.0);
 
-        SDL_SetRenderDrawColor(renderer, 0x0d, 0, 0, 0xFF);
+        SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
         SDL_RenderClear(renderer);
 
         // Draw blocks in the level
@@ -104,7 +104,7 @@ int main(int argc, char* args[]) {
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
             
             // Reset fill color for the block
-            SDL_SetRenderDrawColor(renderer, 0x2c, 0x2a, 0x2a, 255);
+            SDL_SetRenderDrawColor(renderer, GRAY, 255);
             SDL_RenderFillRect(renderer, &blockScreenRect);
         }
         // Draw metal objects
@@ -116,11 +116,11 @@ int main(int argc, char* args[]) {
             if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
             
             // Reset fill color for the block
-            SDL_SetRenderDrawColor(renderer, 0xFF, 0xEC, 0xE7, 255);
+            SDL_SetRenderDrawColor(renderer, WHITE, 255);
             SDL_RenderFillRect(renderer, &blockScreenRect);
 
             // Draw a black outline on edges
-            SDL_SetRenderDrawColor(renderer, 0x2c, 0x2a, 0x2a, 255);
+            SDL_SetRenderDrawColor(renderer, GRAY, 255);
             SDL_RenderDrawRect(renderer, &blockScreenRect);
         }
 
