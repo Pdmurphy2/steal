@@ -79,10 +79,6 @@ Collision Collision::GetCollision(Line first, const RigidBody& other, Vector2 di
     collision = GetCollision(Line({first.Start + Vector2(dimension.x, dimension.y), first.End + Vector2(dimension.x, dimension.y)}), other); //bottom right
     if (collision.CollisionOccurred) return collision;
 
-    // //Check if the center collides
-    // collision = GetCollision(Line({first.Start + dimension, first.End + dimension}), other);
-    // if (collision.CollisionOccurred) return collision;
-
     return {false, {0,0}, {0,0}};
 }
 

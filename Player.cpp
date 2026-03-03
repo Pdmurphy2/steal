@@ -77,8 +77,8 @@ void Player::Update(float delta) {
         if (MetalPull) polarity = -1.0;
 
         for (RigidBody* rbp : Physics::GetInstance().MetalObjects) {
-            Vector2 force = Body->Position.DirectionTo(rbp->Position) * PUSH_FORCE * polarity * delta;
-            force /= Body->Position.DistanceTo(rbp->Position);
+            Vector2 force = Body->Center().DirectionTo(rbp->Center()) * PUSH_FORCE * polarity * delta;
+            force /= Body->Center().DistanceTo(rbp->Center());
             forceApplied += force;
             rbp->AddForce(force);
         }

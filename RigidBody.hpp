@@ -27,5 +27,6 @@ public:
     Collision GetCollision(const RigidBody& other);
     void AddForce(Vector2 Force);
     void Update(float delta);
+    Vector2 Center();
     SDL_Rect GetRect();
 };
