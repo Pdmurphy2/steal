@@ -178,15 +178,7 @@ void ArrowIndicator::drawPullArrow(SDL_Renderer* renderer, const Camera& cam, co
     if (pullArrowLength <= minVectorLength) return;
 
     Vector2 arrowEndWorld = arrowStartWorld + (arrowData.objectToPlayerDirection * pullArrowLength);
-    drawArrow(
-        renderer,
-        cam,
-        arrowStartWorld,
-        arrowEndWorld,
-        objectArrowHeadLength,
-        objectArrowHeadWidth,
-        objectArrowThickness
-    );
+    drawArrow(renderer,cam,arrowStartWorld,arrowEndWorld,objectArrowHeadLength,objectArrowHeadWidth,objectArrowThickness);
 }
 
 void ArrowIndicator::drawPushArrow(SDL_Renderer* renderer, const Camera& cam, const ArrowData& arrowData) const {
@@ -198,15 +190,7 @@ void ArrowIndicator::drawPushArrow(SDL_Renderer* renderer, const Camera& cam, co
         maxPushArrowLength
     );
     Vector2 arrowEndWorld = arrowStartWorld + (awayFromPlayerDirection * arrowLength);
-    drawArrow(
-        renderer,
-        cam,
-        arrowStartWorld,
-        arrowEndWorld,
-        objectArrowHeadLength,
-        objectArrowHeadWidth,
-        objectArrowThickness
-    );
+    drawArrow(renderer,cam,arrowStartWorld,arrowEndWorld,objectArrowHeadLength,objectArrowHeadWidth,objectArrowThickness);
 }
 
 void ArrowIndicator::drawRecoilArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 playerCenter, float playerRadius, Vector2 recoilAccumulator) const {
@@ -217,15 +201,7 @@ void ArrowIndicator::drawRecoilArrow(SDL_Renderer* renderer, const Camera& cam, 
     Vector2 recoilDirection = recoilVector / recoilLength;
     Vector2 arrowStartWorld = playerCenter + (recoilDirection * (playerRadius + 5.0f));
     Vector2 arrowEndWorld = arrowStartWorld + (recoilDirection * recoilArrowLength);
-    drawArrow(
-        renderer,
-        cam,
-        arrowStartWorld,
-        arrowEndWorld,
-        recoilArrowHeadLength,
-        recoilArrowHeadWidth,
-        recoilArrowThickness
-    );
+    drawArrow(renderer, cam, arrowStartWorld, arrowEndWorld, recoilArrowHeadLength, recoilArrowHeadWidth, recoilArrowThickness);
 }
 
 void ArrowIndicator::drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam, const Player& player, 
