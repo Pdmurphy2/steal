@@ -106,6 +106,7 @@ void Camera::update(float targetX, float targetVx, float dt) {
     
     // Slow down reversal flips
     if (reversingLook) speed *= reverseLookDamping; // Less jarring transition
+    
     lookAhead = smoothToward(lookAhead, desiredOffset, speed, dt);
     
     float desiredX = (targetX - halfScreenWidth()) + lookAhead; // center target then lead offset

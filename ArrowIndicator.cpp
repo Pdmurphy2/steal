@@ -145,6 +145,48 @@ void ArrowIndicator::drawArrow(SDL_Renderer* renderer, const Camera& cam, Vector
     drawThickLine(renderer, endScreen, rightWingScreen, thickness);
 }
 
+<<<<<<< Updated upstream
+=======
+void ArrowIndicator::drawPullArrow(SDL_Renderer* renderer, const Camera& cam, const ArrowData& arrowData, float playerRadius) const {
+    Vector2 arrowStartWorld = arrowData.objectCenter + (arrowData.objectToPlayerDirection * (arrowData.objectRadius + pullStartOffset));
+    float desiredLength = std::clamp(
+        arrowData.objectToPlayerDistance * pullArrowLengthScale,
+        minPullArrowLength,
+        maxPullArrowLength
+    );
+    float maxAvailableLength = std::max(0.0f, arrowData.objectToPlayerDistance - (arrowData.objectRadius + pullStartOffset) - (playerRadius + pullEndPadding));
+
+    float pullArrowLength = std::min(desiredLength, maxAvailableLength);
+    if (pullArrowLength <= minVectorLength) return;
+
+    Vector2 arrowEndWorld = arrowStartWorld + (arrowData.objectToPlayerDirection * pullArrowLength);
+    drawArrow(renderer, cam, arrowStartWorld, arrowEndWorld, objectArrowHeadLength, objectArrowHeadWidth, objectArrowThickness);
+}
+
+void ArrowIndicator::drawPushArrow(SDL_Renderer* renderer, const Camera& cam, const ArrowData& arrowData) const {
+    Vector2 awayFromPlayerDirection = arrowData.objectToPlayerDirection * -1.0f;
+    Vector2 arrowStartWorld = arrowData.objectCenter + (awayFromPlayerDirection * (arrowData.objectRadius + 6.0f));
+    float arrowLength = std::clamp(
+        arrowData.objectToPlayerDistance * pushArrowLengthScale,
+        minPushArrowLength,
+        maxPushArrowLength
+    );
+    Vector2 arrowEndWorld = arrowStartWorld + (awayFromPlayerDirection * arrowLength);
+    drawArrow(renderer, cam, arrowStartWorld, arrowEndWorld, objectArrowHeadLength, objectArrowHeadWidth, objectArrowThickness);
+}
+
+void ArrowIndicator::drawRecoilArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 playerCenter, float playerRadius, Vector2 recoilAccumulator) const {
+    Vector2 recoilVector = recoilAccumulator * -1.0f;
+    float recoilLength = recoilVector.Magnitude();
+    if (recoilLength <= minVectorLength) return;
+
+    Vector2 recoilDirection = recoilVector / recoilLength;
+    Vector2 arrowStartWorld = playerCenter + (recoilDirection * (playerRadius + 5.0f));
+    Vector2 arrowEndWorld = arrowStartWorld + (recoilDirection * recoilArrowLength);
+    drawArrow(renderer, cam, arrowStartWorld, arrowEndWorld, recoilArrowHeadLength, recoilArrowHeadWidth, recoilArrowThickness);
+}
+
+>>>>>>> Stashed changes
 void ArrowIndicator::drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam, const Player& player, 
                                       const std::vector<RigidBody*>& metalObjects) const {
 

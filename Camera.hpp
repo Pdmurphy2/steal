@@ -28,6 +28,7 @@ public:
         void setRecenterSmooth(float speed);
         void setLookSmooth(float speed);
         void setMaxLookAheadSpeed(float pixelsPerSec);
+        
         float getCameraX() const; // camera X in world
              
         SDL_Rect worldToScreenRect(const SDL_Rect& worldRect) const;  // Convert world rect to screen
