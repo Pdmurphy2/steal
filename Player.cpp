@@ -7,8 +7,8 @@
 #include <SDL2/SDL.h>
 #include <string>
 
-Player::Player(std::string filename, SDL_Renderer* renderer) : Character(renderer, filename) {
-    Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false, false);
+Player::Player(std::string filename, SDL_Renderer* renderer, Vector2 Start) : Character(renderer, filename) {
+    Body = new RigidBody(Start, Character.Size().x, Character.Size().y, false, false);
 }
 
 Vector2 Player::MovementDirection() {
@@ -34,9 +34,9 @@ void Player::Input(SDL_Event event) {
             MoveLeft = true;
         else if (key == SDLK_d || key == SDLK_RIGHT)
             MoveRight = true;
-        else if (key == SDLK_LSHIFT || key == SDLK_q)
+        else if (key == SDLK_LSHIFT || key == SDLK_j)
             MetalPush = true;
-        else if (key == SDLK_LCTRL || key == SDLK_e)
+        else if (key == SDLK_LCTRL || key == SDLK_k)
             MetalPull = true;
         else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE)
             Jump();
@@ -45,9 +45,9 @@ void Player::Input(SDL_Event event) {
             MoveLeft = false;
         else if (key == SDLK_d || key == SDLK_RIGHT)
             MoveRight = false;
-        else if (key == SDLK_LSHIFT || key == SDLK_q)
+        else if (key == SDLK_LSHIFT || key == SDLK_j)
             MetalPush = false;
-        else if (key == SDLK_LCTRL || key == SDLK_e)
+        else if (key == SDLK_LCTRL || key == SDLK_k)
             MetalPull = false;
     }
 }

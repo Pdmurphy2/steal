@@ -43,7 +43,7 @@ int main(int argc, char* args[]) {
         return -1;
 
     SDL_Event event;
-    Player player = Player("Player.bmp", renderer);
+    Player player = Player("Player.bmp", renderer, {200, 0});
     RigidBody box = RigidBody({200, 390}, 80, 40, true, false);
     RigidBody floor = RigidBody({0, LEVEL_H - 10}, LEVEL_W, 10, true, false);
     RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true, false);
@@ -128,6 +128,7 @@ int main(int argc, char* args[]) {
         // Present renderer
         SDL_RenderPresent(renderer);
         SDL_Delay(1000/60); //ms per second / frames per second = ms per frame
+        std::cout << "Player: @" << player.Body->Position << " Vel: " << player.Body->Velocity << '\n';
     }
 
     cleanup(window, renderer);

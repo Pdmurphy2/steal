@@ -6,8 +6,24 @@ Vector2::Vector2(float _x, float _y) {
     x = _x;
     y = _y;
 }
+Vector2::Vector2(float _xy) : Vector2(_xy, _xy) {
+}
 
 //Helper Functions
+float Vector2::Dot(Vector2 To) {
+    float product = 0;
+    product += x * To.x;
+    product += y * To.y;
+    return product;
+}
+float Vector2::AngleTo(Vector2 Other) {
+    return atan2(x * Other.y - y * Other.x, x * Other.x + y * Other.y);
+}
+Vector2 Vector2::Project(Vector2 On) {
+    float dot = Dot(On);
+    float scale = dot / (On.Magnitude() * On.Magnitude());
+    return On * scale;
+}
 Vector2 Vector2::Lerp(Vector2 From, Vector2 To, float T) const {
     return From + (To - From) * T;
 }
@@ -42,6 +58,9 @@ Vector2& Vector2::MoveTowards(Vector2 target, float delta) {
 }
 bool Vector2::Equals(Vector2 other) {
     return x == other.x && y == other.y;
+}
+bool Vector2::Equals(Vector2 other, float epsilon) {
+    return abs(y - other.y) < epsilon && abs(x - other.x) < epsilon;
 }
 
 //Operator overrides
@@ -90,9 +109,20 @@ Vector2& Vector2::operator-=(const Vector2& other) {
     *this = *this - other;
     return *this;
 }
+bool Vector2::operator==(const Vector2& other) {
+    return Equals(other);
+}
+bool Vector2::operator!=(const Vector2& other) {
+    return !Equals(other);
+}
 
 std::ostream& operator<<(std::ostream& os, const Vector2& vect) {
     os << "{" << vect.x << ", " << vect.y << "}";
+    return os;
+}
+
+std::ostream& operator<<(std::ostream& os, const Line& line) {
+    os << "{ " << line.Start << " -> " << line.End << " }";
     return os;
 }
 

@@ -28,7 +28,7 @@ private:
     void ClampSpeed();
 
 public:
-    Player(std::string filename, SDL_Renderer* renderer);
+    Player(std::string filename, SDL_Renderer* renderer, Vector2 Start);
     float getMaxSpeed() const;
     void Input(SDL_Event event);
     void Update(float delta);

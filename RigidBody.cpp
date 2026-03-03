@@ -1,7 +1,8 @@
 #include "Math.hpp"
 #include "Physics.hpp"
 #include "RigidBody.hpp"
-#include <algorithm>
+#include "Collision.hpp"
+#include "Global.h"
 #include <SDL2/SDL.h>
 
 RigidBody::RigidBody(Vector2 position, float width, float height, bool _static, bool metal) {
@@ -18,39 +19,13 @@ bool RigidBody::operator==(RigidBody& other) {
     return this == &other;
 }
 
-Vector2 RigidBody::GetOverlap(RigidBody other) {
-    Vector2 topLeft = {std::max(Position.x, other.Position.x), std::max(Position.y, other.Position.y)};
-    Vector2 bottomRight = {std::min(Position.x + Width, other.Position.x + other.Width), std::min(Position.y + Height, other.Position.y + other.Height)};
-    return bottomRight - topLeft;
+bool RigidBody::IsColliding(const RigidBody& other) {
+    //Check if a spherecast between where we are and where will we collides:
+    return Collision::GetCollision(Line({Position, PredictedPosition}), other, {Width, Height}).CollisionOccurred;
 }
 
-bool RigidBody::IsColliding(RigidBody other) {
-    //Get overlap between two colliders
-    Vector2 overlap = GetOverlap(other);
-    //If there the overlap is more than zero: they are colliding
-    if (overlap.x < 0)
-        return false;
-    if (overlap.y < 0)
-        return false;
-    return true;
-}
-
-Vector2 RigidBody::GetNormal(RigidBody other) {
-    Vector2 overlap = GetOverlap(other);
-    //If overlap is mostly horizontal
-    if (overlap.x < overlap.y) {
-        //If other object is to the right: the normal is to the left
-        if (Position.x < other.Position.x)
-            return {-1, 0};
-        //If other object is to the left: the normal is to the right
-        return {1, 0};
-    }
-    //Otherwise: overlap is mostly vertical
-    //If other object is below: the normal is upwards
-    if (Position.y < other.Position.y)
-        return {0, -1};
-    //If other object is above: the normal is downwards
-    return {0, 1};
+Collision RigidBody::GetCollision(const RigidBody& other) {
+    return Collision::GetCollision(Line({Position, PredictedPosition}), other, {Width, Height});
 }
 
 void RigidBody::AddForce(Vector2 Force) {
@@ -58,50 +33,55 @@ void RigidBody::AddForce(Vector2 Force) {
     Velocity += Force;
 }
 
+Vector2 RigidBody::offset(Vector2 normal) {
+    //Because calculations assume our position starts from the center, we have to add an offset to one side of the body 
+    float xOffset = 0;
+    float yOffset = 0;
+
+    if (normal.x < 0)
+        xOffset = -Width;
+    if (normal.y < 0)
+        yOffset = -Height;
+
+    return {xOffset, yOffset};
+}
+
+
 void RigidBody::Update(float delta) {
     //Apply gravity
     Velocity.y += 1000.0f * delta; 
 
     //Apply velocity
-    Position += Velocity * delta;
+    PredictedPosition = Position + (Velocity * delta);
 
     //Check collision
     Grounded = false;
     Floor = nullptr;
-    for (RigidBody* prb : Physics::GetInstance().Objects) {
-        if (prb == this) continue;
-        if (IsColliding(*prb)) {
-            Vector2 normal = GetNormal(*prb);
-            //if not static: move away
-            if (!Static) {
+    if (PredictedPosition != Position) { //do not bother looking for collisions if the player does not move
+        for (RigidBody* prb : Physics::GetInstance().Objects) {
+            if (prb == this) continue;
+            Collision col = GetCollision(*prb);
+            if (col.CollisionOccurred) {
+                std::cout << "Collision occurred at: " << col.Point << " facing " << col.Normal << '\n';
                 //if normal is upwards
-                if (normal.Equals({0, -1})) {
+                if (col.Normal.Dot({0, -1}) > 0.5) {
                     Grounded = true;
                     Floor = prb;
-                    if (Velocity.y > 0) Velocity.y = 0;
-                    Position = {Position.x, prb->Position.y - Height};
                 }
-                //if normal is downwards
-                if (normal.Equals({0, 1})) {
-                    if (Velocity.y < 0) Velocity.y = 0;
-                    Position = {Position.x, prb->Position.y + prb->Height};
+                if (Velocity.Normalized().Dot(col.Normal) < 0) {
+                    Velocity -= Velocity.Project(col.Normal);
                 }
-                //if normal is to the right
-                if (normal.Equals({1, 0})) {
-                    if (Velocity.x < 0) Velocity.x = 0;
-                    Position = {prb->Position.x + prb->Width, Position.y};
-                }
-                //if normal is to the right
-                if (normal.Equals({-1, 0})) {
-                    if (Velocity.x > 0) Velocity.x = 0;
-                    Position = {prb->Position.x - Width, Position.y};
-                }
-            }
 
-            //If the other object is not static: push them away
-            if (!prb->Static)
-                prb->AddForce(-normal * PUSH_FORCE * delta);
-        }    
+                PredictedPosition += ((col.Point + offset(col.Normal)) - PredictedPosition).Project(col.Normal);
+                PredictedPosition += col.Normal * LENIENCE_DISTANCE;
+
+                //If the other object is not static: push them away
+                if (!prb->Static)
+                    prb->AddForce(-col.Normal * PUSH_FORCE * delta);
+            }
+        }
+
+        Position = PredictedPosition;
     }
 
     //If grounded: apply friction
