@@ -118,6 +118,7 @@ void RigidBody::Update(float delta) {
             ReactToCollision(*prb, hit.Point, hit.Normal, delta);
         }
 
+        //Check if we are currently colliding with this body
         if (IsColliding(*prb)) {
             Vector2 normal = GetNormal(*prb);
             Vector2 point = GetPoint(*prb, normal);
