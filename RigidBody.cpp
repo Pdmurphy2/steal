@@ -82,8 +82,9 @@ void RigidBody::ReactToCollision(RigidBody& other, Vector2 point, Vector2 normal
     if (normal.Dot({0, -1}) > 0.5) {
         Grounded = true;
         Floor = &other;
-        if (Velocity.y > 0) Velocity.y = 0;
     }
+
+    //If any of our velocity is towards the surface: zero it out.
     if (Velocity.Normalized().Dot(normal) < 0) {
         Velocity -= Velocity.Project(normal);
     } 

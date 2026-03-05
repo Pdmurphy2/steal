@@ -59,19 +59,20 @@ RayHit RayCast::GetCollision(RayCast first, const RigidBody& other) {
 
     //Line from top-left to bottom-left
     RayHit tl_bl_collision = GetCollision(first, {other.Position, other.Position + Vector2(0, other.Height)});
-    if (tl_bl_collision != NO_HIT) collisions.push_back(&tl_bl_collision);
+    if (tl_bl_collision == tl_bl_collision) collisions.push_back(&tl_bl_collision);
     //Line from top-left to top-right
     RayHit tl_tr_collision = GetCollision(first, {other.Position, other.Position + Vector2(other.Width, 0)});
-    if (tl_tr_collision != NO_HIT) collisions.push_back(&tl_tr_collision);
+    if (tl_tr_collision == tl_tr_collision) collisions.push_back(&tl_tr_collision);
     //Line from bottom-left to bottom-right
     RayHit bl_br_collision = GetCollision(first, {other.Position + Vector2(0, other.Height), other.Position + Vector2(other.Width, other.Height)});
-    if (bl_br_collision != NO_HIT) collisions.push_back(&bl_br_collision);
+    if (bl_br_collision == bl_br_collision) collisions.push_back(&bl_br_collision);
     //Line from top-right to bottom-right
     RayHit tr_br_collision = GetCollision(first, {other.Position + Vector2(other.Width, 0), other.Position + Vector2(other.Width, other.Height)});
-    if (tr_br_collision != NO_HIT) collisions.push_back(&tr_br_collision);
+    if (tr_br_collision == tr_br_collision) collisions.push_back(&tr_br_collision);
 
     //No collisions:
     if (collisions.size() == 0) return NO_HIT;
+    
     //Only one collision
     if (collisions.size() == 1) return *collisions[0];
 
