@@ -25,14 +25,14 @@ private:
     const float PUSH_FORCE = 80000.0;
 
     Vector2 MovementDirection();
-    void ClampSpeed();
+    void Move(float delta);
+    void MetalPushOrPull(float delta);
+    void Jump();
 
 public:
     Player(std::string filename, SDL_Renderer* renderer);
     float getMaxSpeed() const;
     void Input(SDL_Event event);
-    void Move(float delta);
     void Update(float delta);
     void Draw(Camera* cam);
-    void Jump();
 };

@@ -107,3 +107,19 @@ float MoveTowards(float from, float to, float delta) {
     _from.MoveTowards({to, 0}, delta);  
     return _from.x;  
 }
+
+Point::Point(int _x, int _y) {
+    x = _x;
+    y = _y;
+}
+
+Point::Point(Vector2 vector) {
+    x = (int)vector.x;
+    y = (int)vector.y;
+}
+
+Point Point::SnapToInterval(int intervalLength) {
+    int _x = x / intervalLength;
+    int _y = y / intervalLength;
+    return Point(_x * intervalLength, _y * intervalLength);
+}

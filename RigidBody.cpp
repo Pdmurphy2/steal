@@ -60,7 +60,7 @@ void RigidBody::AddForce(Vector2 Force) {
 
 void RigidBody::Update(float delta) {
     //Apply gravity
-    Velocity.y += 1000.0f * delta; 
+    Velocity.y += 980.0f * delta; 
 
     //Apply velocity
     Position += Velocity * delta;

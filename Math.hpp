@@ -41,6 +41,10 @@ struct Vector2 {
 struct Point {
     int x;
     int y;
+    Point(int _x, int _y);
+    Point(Vector2 vector);
+
+    Point SnapToInterval(int intervalLength);
 };
 
 float MoveTowards(float from, float to, float delta);

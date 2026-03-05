@@ -20,11 +20,6 @@ Vector2 Player::MovementDirection() {
     return {0, 0};
 }
 
-void Player::ClampSpeed() {
-    if (Body->Velocity.x > MAX_SPEED) Body->Velocity.x = MAX_SPEED;
-    if (Body->Velocity.x < -MAX_SPEED) Body->Velocity.x = -MAX_SPEED;
-}
-
 float Player::getMaxSpeed() const {return MAX_SPEED;} // Get max speed for camera
 
 void Player::Input(SDL_Event event) {
@@ -39,7 +34,7 @@ void Player::Input(SDL_Event event) {
         else if (key == SDLK_LCTRL || key == SDLK_k)
             MetalPull = true;
         else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE)
-            Jump();
+            Jumping.Set(true);
     } else if (event.type == SDL_KEYUP) {
         if (key == SDLK_a || key == SDLK_LEFT)
             MoveLeft = false;
@@ -65,9 +60,7 @@ void Player::Move(float delta) {
     Body->Velocity.x = Vector2(Body->Velocity.x, 0).MoveTowards(MovementDirection() * MAX_SPEED, delta * ACCELERATION).x;
 }
 
-void Player::Update(float delta) {
-    Move(delta);
-
+void Player::MetalPushOrPull(float delta) {
     //If pull OR push but not both are held
     if ((MetalPull || MetalPush) && MetalPull != MetalPush) {
         //Add force to objects
@@ -87,6 +80,11 @@ void Player::Update(float delta) {
         //Add the opposite force to the player
         Body->AddForce(-forceApplied);
     }
+}
+
+void Player::Update(float delta) {
+    Move(delta);
+    MetalPushOrPull(delta);
 
     //Start grounded buffer if grounded (for coyote time)
     if (Body->Grounded)
@@ -99,11 +97,7 @@ void Player::Update(float delta) {
         Body->Grounded = false;
         Jumping.Set(false);
 
-        Body->Velocity += Vector2(0, -1) * JUMP_FORCE;
-
-        //If the floor can move, push it back
-        if (Body->Floor != nullptr && !Body->Floor->Static)
-            Body->Floor->AddForce(Vector2(0, 1) * JUMP_FORCE);
+        Jump();
     }
 }
 
@@ -113,6 +107,9 @@ void Player::Draw(Camera* cam) {
 }
 
 void Player::Jump() {
-    //Start the jump buffer
-    Jumping.Set(true);
+    Body->Velocity += Vector2(0, -1) * JUMP_FORCE;
+
+    //If the floor can move, push it back
+    if (Body->Floor != nullptr && !Body->Floor->Static)
+        Body->Floor->AddForce(Vector2(0, 1) * JUMP_FORCE);
 }
