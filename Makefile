@@ -1,8 +1,8 @@
 PROJ=steal
 FLAGS=$(shell sdl2-config --cflags) -g
 LIBS=$(shell sdl2-config --libs)
-HEADERS = Global.h Camera.hpp Math.hpp RigidBody.hpp Physics.hpp Player.hpp Timer.hpp Buffer.hpp MediaManager.hpp Sprite.hpp AnimatedSprite.hpp ArrowIndicator.hpp Collectible.hpp
-OBJS = Camera.o Math.o RigidBody.o Physics.o Player.o Timer.o Buffer.o MediaManager.o Sprite.o AnimatedSprite.o ArrowIndicator.o Collectible.o
+HEADERS = Global.h Camera.hpp Math.hpp RigidBody.hpp Physics.hpp Player.hpp Timer.hpp Buffer.hpp MediaManager.hpp Sprite.hpp AnimatedSprite.hpp ArrowIndicator.hpp Collectible.hpp RayCast.hpp
+OBJS = Camera.o Math.o RigidBody.o Physics.o Player.o Timer.o Buffer.o MediaManager.o Sprite.o AnimatedSprite.o ArrowIndicator.o Collectible.o RayCast.o
 
 run: ${PROJ}.exe
 	./${PROJ}.exe

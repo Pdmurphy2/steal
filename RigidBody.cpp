@@ -1,6 +1,8 @@
+#include "Global.h"
 #include "Math.hpp"
 #include "Physics.hpp"
 #include "RigidBody.hpp"
+#include "RayCast.hpp"
 #include <algorithm>
 #include <SDL2/SDL.h>
 
@@ -53,14 +55,52 @@ Vector2 RigidBody::GetNormal(RigidBody other) {
     return {0, 1};
 }
 
+Vector2 RigidBody::GetPoint(RigidBody other, Vector2 normal) {
+    //if normal is upwards
+    if (normal.Equals({0, -1}))
+        return {Position.x + Width/2.0f, other.Position.y};
+
+    //if normal is downwards
+    if (normal.Equals({0, 1}))
+        return {Position.x + Width/2.0f, other.Position.y + other.Height};
+
+    //if normal is to the right
+    if (normal.Equals({1, 0}))
+        return {other.Position.x + other.Width, Position.y + Height/2.0f};
+
+    //if normal is to the left
+    return {other.Position.x, Position.y + Width/2.0f};
+}
+
 void RigidBody::AddForce(Vector2 Force) {
     //Add force to velocity. Not physically accurate.
     Velocity += Force;
 }
 
+void RigidBody::ReactToCollision(RigidBody& other, Vector2 point, Vector2 normal, float delta) {
+    //if normal is upwards
+    if (normal.Dot({0, -1}) > 0.5) {
+        Grounded = true;
+        Floor = &other;
+        if (Velocity.y > 0) Velocity.y = 0;
+    }
+    if (Velocity.Normalized().Dot(normal) < 0) {
+        Velocity -= Velocity.Project(normal);
+    } 
+
+    //Move away from point as if we are a centered circle 
+    Position = point + normal * Width/2.0f;
+
+    //Move back to adjust for us being a square with an origin in the top-left
+    Position -= {Width/2.0f, Height/2.0f};
+}
+
 void RigidBody::Update(float delta) {
     //Apply gravity
     Velocity.y += 980.0f * delta; 
+
+    //Track previous position
+    Vector2 oldPosition = Position;
 
     //Apply velocity
     Position += Velocity * delta;
@@ -70,33 +110,19 @@ void RigidBody::Update(float delta) {
     Floor = nullptr;
     for (RigidBody* prb : Physics::GetInstance().Objects) {
         if (prb == this) continue;
+
+        //Check for any collisions that could have been missed between the two positions
+        RayHit hit = RayCast::GetCollision(RayCast(Center(oldPosition), Center(Position)), *prb);
+        if (hit == hit) { // if hit is not NAN
+            ReactToCollision(*prb, hit.Point, hit.Normal, delta);
+        }
+
         if (IsColliding(*prb)) {
             Vector2 normal = GetNormal(*prb);
+            Vector2 point = GetPoint(*prb, normal);
             //if not static: move away
-            if (!Static) {
-                //if normal is upwards
-                if (normal.Equals({0, -1})) {
-                    Grounded = true;
-                    Floor = prb;
-                    if (Velocity.y > 0) Velocity.y = 0;
-                    Position = {Position.x, prb->Position.y - Height};
-                }
-                //if normal is downwards
-                if (normal.Equals({0, 1})) {
-                    if (Velocity.y < 0) Velocity.y = 0;
-                    Position = {Position.x, prb->Position.y + prb->Height};
-                }
-                //if normal is to the right
-                if (normal.Equals({1, 0})) {
-                    if (Velocity.x < 0) Velocity.x = 0;
-                    Position = {prb->Position.x + prb->Width, Position.y};
-                }
-                //if normal is to the right
-                if (normal.Equals({-1, 0})) {
-                    if (Velocity.x > 0) Velocity.x = 0;
-                    Position = {prb->Position.x - Width, Position.y};
-                }
-            }
+            if (!Static)
+                ReactToCollision(*prb, point, normal, delta);
 
             //If the other object is not static: push them away
             if (!prb->Static)
@@ -110,7 +136,11 @@ void RigidBody::Update(float delta) {
 }
 
 Vector2 RigidBody::Center() {
-    return Position + Vector2(Width/2.0, Height/2.0);
+    return Center(Position);
+}
+
+Vector2 RigidBody::Center(Vector2 position) {
+    return position + Vector2(Width/2.0, Height/2.0);
 }
 
 SDL_Rect RigidBody::GetRect() {

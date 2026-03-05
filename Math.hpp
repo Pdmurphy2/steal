@@ -8,6 +8,9 @@ struct Vector2 {
     Vector2(float _x, float _y);
 
     //Helper Functions
+    float Dot(Vector2 Other);
+    float AngleTo(Vector2 Other);
+    Vector2 Project(Vector2 On);
     Vector2 Lerp(Vector2 From, Vector2 To, float T) const;
     Vector2& Lerp(Vector2 To, float T);
     float Magnitude();

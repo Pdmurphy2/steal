@@ -52,7 +52,8 @@ int main(int argc, char* args[]) {
     RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true, false);
     RigidBody rightWall = RigidBody({LEVEL_W - 10, 0}, 10, LEVEL_H, true, false);
     RigidBody MetalObjects[] = {
-        RigidBody({100, 0}, 25, 25, false, true), //Can
+        RigidBody({50, 0}, 5, 5, false, true), //can
+        RigidBody({100, 0}, 25, 25, false, true), //Cube
         RigidBody({450, 300}, 10, 10, true, true), //Post
         RigidBody({1100, LEVEL_H-100}, 10, 100, true, true) //Post
     };

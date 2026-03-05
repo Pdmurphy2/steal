@@ -21,8 +21,11 @@ public:
     Vector2 GetOverlap(RigidBody other);
     bool IsColliding(RigidBody other);
     Vector2 GetNormal(RigidBody other);
+    Vector2 GetPoint(RigidBody other, Vector2 normal);
     void AddForce(Vector2 Force);
+    void ReactToCollision(RigidBody& other, Vector2 point, Vector2 normal, float delta);
     void Update(float delta);
     Vector2 Center();
+    Vector2 Center(Vector2 position);
     SDL_Rect GetRect();
 };

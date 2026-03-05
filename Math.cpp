@@ -8,6 +8,20 @@ Vector2::Vector2(float _x, float _y) {
 }
 
 //Helper Functions
+float Vector2::Dot(Vector2 To) {
+    float product = 0;
+    product += x * To.x;
+    product += y * To.y;
+    return product;
+}
+float Vector2::AngleTo(Vector2 Other) {
+    return atan2(x * Other.y - y * Other.x, x * Other.x + y * Other.y);
+}
+Vector2 Vector2::Project(Vector2 On) {
+    float dot = Dot(On);
+    float scale = dot / (On.Magnitude() * On.Magnitude());
+    return On * scale;
+}
 Vector2 Vector2::Lerp(Vector2 From, Vector2 To, float T) const {
     return From + (To - From) * T;
 }
