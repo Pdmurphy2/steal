@@ -1,20 +1,20 @@
 #include "Physics.hpp"
 #include "Timer.hpp"
 
-Timer::Timer(int _length) {
-    length = _length;
+Timer::Timer(int length) {
+    this->length = length;
     startFrame = -length;
 }
 
-void Timer::Set(int _length) {
-    length = _length;
-    Set();
+void Timer::Set(int length) {
+    this->length = length;
+    Restart();
 }
 
-void Timer::Set() {
+void Timer::Restart() {
     startFrame = Physics::GetInstance().frame;
 }
 
-bool Timer::Get() {
+bool Timer::Get() const {
     return Physics::GetInstance().frame > startFrame + length;
 }

@@ -3,7 +3,7 @@
 
 class Buffer : public Timer {
 public:
-    Buffer(int _length);
-    void Set(bool status);
-    bool Get();
+    Buffer(int length);
+    void Set(bool isActive);
+    bool isActive() const; // True while buffer is still active
 };

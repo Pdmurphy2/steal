@@ -4,11 +4,12 @@
 #include <algorithm>
 #include <SDL2/SDL.h>
 
-RigidBody::RigidBody(Vector2 position, float width, float height, bool _static, bool metal) {
+RigidBody::RigidBody(Vector2 position, float width, float height, bool _static, bool metal, bool blocksMagnetism) {
     Width = width;
     Height = height;
     Position = position;
     Static = _static;
+    BlocksMagnetism = blocksMagnetism;
     Physics::GetInstance().AddRigidBody(this);
     if (metal)
         Physics::GetInstance().AddMetalObject(this);
@@ -109,10 +110,10 @@ void RigidBody::Update(float delta) {
         Velocity = Velocity.Lerp({0, 0}, delta * FRICTION);
 }
 
-Vector2 RigidBody::Center() {
+Vector2 RigidBody::Center() const {
     return Position + Vector2(Width/2.0, Height/2.0);
 }
 
-SDL_Rect RigidBody::GetRect() {
+SDL_Rect RigidBody::GetRect() const {
     return {(int)Position.x, (int)Position.y, (int)Width, (int)Height};
 }

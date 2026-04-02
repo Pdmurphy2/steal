@@ -5,7 +5,51 @@
 #include "Camera.hpp"
 #include "Sprite.hpp"
 #include <SDL2/SDL.h>
+#include <algorithm>
+#include <cmath>
 #include <string>
+
+// Collision helpers for magnet line of sight checks
+namespace {
+
+// Check if the line overlaps with obstacle's range on a single axis
+bool isLineWithinRange(float lineAxisStart, float lineDelta, float obstacleRangeStart, float obstacleRangeEnd,
+                       float& overlapLineStart, float& overlapLineEnd) {
+    
+    // If line barely moves then check if it's already in range
+    const float EPSILON = 0.00001f;
+    if (std::abs(lineDelta) <= EPSILON)
+        return lineAxisStart >= obstacleRangeStart && lineAxisStart <= obstacleRangeEnd;
+
+    float inverseAxisDelta = 1.0f / lineDelta;
+
+    // Find where the line enters and leaves this obstacle's range
+    float enterLinePosition = (obstacleRangeStart - lineAxisStart) * inverseAxisDelta;
+    float leaveLinePosition = (obstacleRangeEnd - lineAxisStart) * inverseAxisDelta;
+    if (enterLinePosition > leaveLinePosition)
+        std::swap(enterLinePosition, leaveLinePosition);
+
+    // Keep the part of the line that overlaps on every checked axis
+    overlapLineStart = std::max(overlapLineStart, enterLinePosition);
+    overlapLineEnd = std::min(overlapLineEnd, leaveLinePosition);
+    return overlapLineEnd >= overlapLineStart;
+}
+
+// Check if the player line of sight line passes through obstacle's rectangle
+bool lineHitsObstacle(const Vector2& start, const Vector2& end, const RigidBody& obstacle) {
+    Vector2 lineDelta = end - start;
+    float overlapStartLinePosition = 0.0f;
+    float overlapEndLinePosition = 1.0f;
+
+    // The line hits when it's within both (x,y) axes
+    if (!isLineWithinRange(start.x, lineDelta.x, obstacle.Position.x, obstacle.Position.x + obstacle.Width, overlapStartLinePosition, overlapEndLinePosition))
+        return false;
+    if (!isLineWithinRange(start.y, lineDelta.y, obstacle.Position.y, obstacle.Position.y + obstacle.Height, overlapStartLinePosition, overlapEndLinePosition))
+        return false;
+
+    return true;
+}
+}
 
 Player::Player(std::string filename, SDL_Renderer* renderer) : Character(renderer, filename) {
     Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false, false);
@@ -27,6 +71,59 @@ void Player::ClampSpeed() {
 
 float Player::getMaxSpeed() const {return MAX_SPEED;} // Get max speed for camera
 
+float Player::getMagnetRadius() const {return MAGNET_RADIUS;}
+
+// Magnet force gets weaker the farther away from player
+float Player::getMagnetInfluenceScale(float distance) const {
+    if (distance <= 0.0f)
+        return 1.0f;
+    if (distance >= MAGNET_RADIUS)
+        return 0.0f;
+
+    // Smoothstep falloff
+    float normalizedDistance = std::clamp(distance / MAGNET_RADIUS, 0.0f, 1.0f);
+    float falloff = normalizedDistance * normalizedDistance * (3.0f - (2.0f * normalizedDistance));
+    return 1.0f - falloff;
+}
+
+bool Player::isValidMagnetTarget(const RigidBody* target) const {
+    if (Body == nullptr || target == nullptr || target == Body)
+        return false;
+
+    Vector2 playerCenter = Body->Center();
+    Vector2 targetCenter = target->Center();
+    if (playerCenter.DistanceTo(targetCenter) > MAGNET_RADIUS)
+        return false;
+
+    // Obstacle bodies between the player and the target stops the magnet effect.
+    for (RigidBody* obstacle : Physics::GetInstance().Objects) {
+        if (obstacle == nullptr || obstacle == Body || obstacle == target)
+            continue;
+        if (!obstacle->BlocksMagnetism)
+            continue;
+        if (lineHitsObstacle(playerCenter, targetCenter, *obstacle))
+            return false;
+    }
+
+    return true;
+}
+
+bool Player::isPushingMetal() const {
+    return MetalPush && !MetalPull;
+}
+
+bool Player::isPullingMetal() const {
+    return MetalPull && !MetalPush;
+}
+
+bool Player::isPreviewingPush() const {
+    return !isPushingMetal() && !isPullingMetal() && PreviewPush && !PreviewPull;
+}
+
+bool Player::isPreviewingPull() const {
+    return !isPushingMetal() && !isPullingMetal() && PreviewPull && !PreviewPush;
+}
+
 void Player::Input(SDL_Event event) {
     SDL_Keycode key = event.key.keysym.sym;
     if (event.type == SDL_KEYDOWN && event.key.repeat == 0) {
@@ -38,6 +135,10 @@ void Player::Input(SDL_Event event) {
             MetalPush = true;
         else if (key == SDLK_LCTRL || key == SDLK_k)
             MetalPull = true;
+        else if (key == SDLK_u)
+            PreviewPush = true;
+        else if (key == SDLK_i)
+            PreviewPull = true;
         else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE)
             Jump();
     } else if (event.type == SDL_KEYUP) {
@@ -49,6 +150,10 @@ void Player::Input(SDL_Event event) {
             MetalPush = false;
         else if (key == SDLK_LCTRL || key == SDLK_k)
             MetalPull = false;
+        else if (key == SDLK_u)
+            PreviewPush = false;
+        else if (key == SDLK_i)
+            PreviewPull = false;
     }
 }
 
@@ -65,46 +170,80 @@ void Player::Move(float delta) {
     Body->Velocity.x = Vector2(Body->Velocity.x, 0).MoveTowards(MovementDirection() * MAX_SPEED, delta * ACCELERATION).x;
 }
 
-void Player::Update(float delta) {
-    Move(delta);
+void Player::ResetPushTakeoffGrace() {
+    if (Body->Grounded)
+        PushTakeoffGrace.Set(true);
+}
 
-    //If pull OR push but not both are held
-    if ((MetalPull || MetalPush) && MetalPull != MetalPush) {
-        //Add force to objects
-        Vector2 forceApplied = {0, 0};
+Vector2 Player::ApplyMagnetForces(float delta) {
 
-        //Opposite for pull
-        float polarity = 1.0;
-        if (MetalPull) polarity = -1.0;
+    float polarity = 1.0f; // Push
+    if (isPullingMetal()) polarity = -1.0f; // Pull flips direction
 
-        for (RigidBody* rbp : Physics::GetInstance().MetalObjects) {
-            Vector2 force = Body->Center().DirectionTo(rbp->Center()) * PUSH_FORCE * polarity * delta;
-            force /= Body->Center().DistanceTo(rbp->Center());
-            forceApplied += force;
-            rbp->AddForce(force);
-        }
+    Vector2 totalMagnetForce = {0, 0};
 
-        //Add the opposite force to the player
-        Body->AddForce(-forceApplied);
+    for (RigidBody* metalObject : Physics::GetInstance().MetalObjects) {
+        if (!isValidMagnetTarget(metalObject)) continue;
+
+        float distance = Body->Center().DistanceTo(metalObject->Center());
+        float influenceScale = getMagnetInfluenceScale(distance);
+        float clampedDistance = std::max(MIN_MAGNET_DISTANCE, distance);
+        Vector2 force = Body->Center().DirectionTo(metalObject->Center()) * MAGNET_FORCE * polarity * influenceScale * delta;
+        force /= clampedDistance;
+        totalMagnetForce += force;
+        metalObject->AddForce(force);
     }
 
-    //Start grounded buffer if grounded (for coyote time)
+    return totalMagnetForce;
+}
+
+void Player::ApplyPushRecoil(const Vector2& totalMagnetForce) {
+    Vector2 playerRecoilForce = -totalMagnetForce;
+
+    if (isPushingMetal()) {
+        // Push gives player strong recoil bounce when jumping & pushing, then transistion to air push scale
+        bool rocketJumpWindow = (Jumping.isActive() && Grounded.isActive()) || (!Body->Grounded && PushTakeoffGrace.isActive());
+
+        if (rocketJumpWindow)
+            playerRecoilForce *= ROCKET_JUMP_SCALE;
+        else if (!Body->Grounded)
+            playerRecoilForce *= AIR_PUSH_SCALE;
+    }
+
+    Body->AddForce(playerRecoilForce);
+}
+
+void Player::ResetGroundedBuffer() {
     if (Body->Grounded)
         Grounded.Set(true);
+}
 
-    //If grounded and jump buffers are active
-    if (Jumping.Get() && Grounded.Get()) {
-        //Disable buffers
-        Grounded.Set(false);
-        Body->Grounded = false;
-        Jumping.Set(false);
+void Player::HandleBufferedJump() {
+    if (!(Jumping.isActive() && Grounded.isActive()))
+        return;
 
-        Body->Velocity += Vector2(0, -1) * JUMP_FORCE;
+    Grounded.Set(false);
+    Body->Grounded = false;
+    Jumping.Set(false);
 
-        //If the floor can move, push it back
-        if (Body->Floor != nullptr && !Body->Floor->Static)
-            Body->Floor->AddForce(Vector2(0, 1) * JUMP_FORCE);
+    Body->Velocity += Vector2(0, -1) * JUMP_FORCE;
+
+    // If the current floor can move, push it back when the player jumps off it
+    if (Body->Floor != nullptr && !Body->Floor->Static) Body->Floor->AddForce(Vector2(0, 1) * JUMP_FORCE);
+}
+
+void Player::Update(float delta) {
+    Move(delta);
+    ResetPushTakeoffGrace();
+
+    //If pull or push but not both
+    if (isPullingMetal() || isPushingMetal()) {
+        Vector2 totalMagnetForce = ApplyMagnetForces(delta);
+        ApplyPushRecoil(totalMagnetForce);
     }
+
+    ResetGroundedBuffer();
+    HandleBufferedJump();
 }
 
 void Player::Draw(Camera* cam) {

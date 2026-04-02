@@ -27,8 +27,8 @@ public:
     void setArrowColor(Uint8 red, Uint8 green, Uint8 blue, Uint8 alpha = 255);
     void setObjectArrowStyle(float headLength, float headWidth, int thickness);
     void setRecoilArrowStyle(float headLength, float headWidth, int thickness, float arrowLength);
-    void setPushArrowTuning(float lengthScale, float minLength, float maxLength, float recoilWeightMinDistance);
-    void setPullArrowTuning(float lengthScale, float minLength, float maxLength, float startOffset, float endPadding);
+    void setPushArrowTuning(float minLength, float maxLength, float recoilWeightMinDistance);
+    void setPullArrowTuning(float minLength, float maxLength, float startOffset, float endPadding);
 
 private:
     struct ArrowData {
@@ -36,6 +36,7 @@ private:
         Vector2 objectToPlayerDirection = {0.0f, 0.0f};
         float objectToPlayerDistance = 0.0f;
         float objectRadius = 0.0f;
+        float magnetInfluence = 0.0f;
     };
 
     float verticalDirectionDamping;
@@ -46,6 +47,13 @@ private:
     Uint8 arrowGreen;
     Uint8 arrowBlue;
     Uint8 arrowAlpha;
+
+    // Preview line color
+    Uint8 previewLineRed;
+    Uint8 previewLineGreen;
+    Uint8 previewLineBlue;
+    Uint8 previewLineAlpha;
+    int previewLineThickness;
 
     // Object arrow attributes
     float objectArrowHeadLength;
@@ -60,12 +68,10 @@ private:
     float recoilWeightMinDistance;
 
     // Push attributes
-    float pushArrowLengthScale;
     float minPushArrowLength;
     float maxPushArrowLength;
 
     // Pull attributes
-    float pullArrowLengthScale;
     float minPullArrowLength;
     float maxPullArrowLength;
     float pullStartOffset;
@@ -74,11 +80,15 @@ private:
     // Arrow Rendering Math Helpers
     static Vector2 bodyCenter(const RigidBody& body);
     static SDL_Point toScreenPoint(const Camera& cam, Vector2 worldPoint);
-    bool buildArrowData(const Vector2& playerCenter, const RigidBody& object, ArrowData& arrowData) const;
+    bool buildArrowData(const Player& player, const RigidBody& object, ArrowData& arrowData) const;
 
     // Draw helpers
     static void drawThickLine(SDL_Renderer* renderer, SDL_Point from, SDL_Point to, int thickness);
+    void drawPreviewLine(SDL_Renderer* renderer, const Camera& cam, Vector2 start, Vector2 end) const;
     void drawArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 start, Vector2 end, float headLength, float headWidth, int thickness) const;
+    void drawPreviewPullLine(SDL_Renderer* renderer, const Camera& cam, const ArrowData& arrowData, float playerRadius) const;
+    void drawPreviewPushLine(SDL_Renderer* renderer, const Camera& cam, const ArrowData& arrowData) const;
+    void drawPreviewRecoilLine(SDL_Renderer* renderer, const Camera& cam, Vector2 playerCenter, float playerRadius, Vector2 recoilAccumulator) const;
     void drawPullArrow(SDL_Renderer* renderer, const Camera& cam, const ArrowData& arrowData, float playerRadius) const;
     void drawPushArrow(SDL_Renderer* renderer, const Camera& cam, const ArrowData& arrowData) const;
     void drawRecoilArrow(SDL_Renderer* renderer, const Camera& cam, Vector2 playerCenter, float playerRadius, Vector2 recoilAccumulator) const;

@@ -1,19 +1,19 @@
 #include "Physics.hpp"
 #include "Buffer.hpp"
 
-Buffer::Buffer(int _length) : Timer(_length) {
+Buffer::Buffer(int length) : Timer(length) {
 }
 
-void Buffer::Set(bool status) {
-    if (status) {
-        Timer::Set(length);
+void Buffer::Set(bool isActive) {
+    if (isActive) {
+        Timer::Restart();
+        return;
     }
-    else {
-        startFrame = -length*2;
-    }
+
+    startFrame = -length * 2;
 }
 
-bool Buffer::Get() {
-    //Buffer is true when the timer is not up
+bool Buffer::isActive() const {
+    // Active until timer elapses
     return !Timer::Get();
 }

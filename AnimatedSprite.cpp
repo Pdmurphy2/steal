@@ -17,7 +17,7 @@ void AnimatedSprite::Draw() {
         //Advance the frame
         Set(frame + 1);
         //Reset the timer
-        advanceFrame.Set();
+        advanceFrame.Restart();
     }
     SDL_RenderCopy(renderer, textures[frame], &src, &dst);
 }
@@ -33,5 +33,3 @@ void AnimatedSprite::Play() {
 void AnimatedSprite::Pause() {
     animated = false;
 }
-
-
