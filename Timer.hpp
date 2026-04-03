@@ -6,8 +6,8 @@ protected:
     int length = 0;
 
 public:
-    Timer(int _length);
-    void Set(int _length);
-    void Set();
-    bool Get();
+    Timer(int length);
+    void Set(int length); // Set timer for certain length
+    void Restart(); // Start timer from current frame using existing length
+    bool Get() const; // True when timer is done
 };

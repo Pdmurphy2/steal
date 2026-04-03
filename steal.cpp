@@ -16,14 +16,12 @@ int error(string s) {
 }
 
 int init(SDL_Window* &window, SDL_Renderer* &renderer, int width, int height) {
-    // Initialize SDL
+
     if (SDL_Init(SDL_INIT_VIDEO) < 0) return error("SDL could not initialize");
 
-    // Create window
     window = SDL_CreateWindow("STEAL!", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height, SDL_WINDOW_SHOWN);
     if (window == NULL) return error("Window could not be created");
 
-    // Create renderer
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
     if (renderer == NULL) return error("Renderer could not be created");
 
@@ -52,13 +50,12 @@ int main(int argc, char* args[]) {
     RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true, false);
     RigidBody rightWall = RigidBody({LEVEL_W - 10, 0}, 10, LEVEL_H, true, false);
     RigidBody MetalObjects[] = {
-        RigidBody({100, 0}, 25, 25, false, true), //Can
-        RigidBody({450, 300}, 10, 10, true, true) //Post
+        RigidBody({100, 0}, 25, 25, false, true),
     };
 
-    Camera cam(SCREEN_W, SCREEN_H); // Camera screen size (pixels)
-    cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level (pixels)
-    cam.setMaxLookAheadSpeed(player.getMaxSpeed()); // Set player max speed (pixel/second) for look ahead scaling
+    Camera cam(SCREEN_W, SCREEN_H); // Camera screen size
+    cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level
+    cam.setMaxLookAheadSpeed(player.getMaxSpeed()); // Set player max speed for look ahead scaling
     ArrowIndicator arrowIndicator;
     Collectible crown(renderer, "crown.bmp", 250, 320);
 
@@ -119,7 +116,7 @@ int main(int argc, char* args[]) {
             SDL_SetRenderDrawColor(renderer, WHITE, 255);
             SDL_RenderFillRect(renderer, &blockScreenRect);
 
-            // Draw a black outline on edges
+            // Draw a gray outline on edges
             SDL_SetRenderDrawColor(renderer, GRAY, 255);
             SDL_RenderDrawRect(renderer, &blockScreenRect);
         }

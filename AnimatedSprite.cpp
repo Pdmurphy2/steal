@@ -14,7 +14,7 @@ void AnimatedSprite::Draw() {
         //Advance the frame
         Set(frame + 1);
         //Reset the timer
-        advanceFrame.Set();
+        advanceFrame.Restart();
     }
     src.x = frame * 16;
     src.y = 3 * 16;
@@ -32,5 +32,3 @@ void AnimatedSprite::Play() {
 void AnimatedSprite::Pause() {
     animated = false;
 }
-
-

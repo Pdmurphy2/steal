@@ -15,14 +15,15 @@ public:
     bool Grounded = false;
     RigidBody* Floor = nullptr;
     bool Static = false;
+    bool BlocksMagnetism = true;
 
-    RigidBody(Vector2 position, float width, float height, bool _static, bool metal);
+    RigidBody(Vector2 position, float width, float height, bool _static, bool metal, bool blocksMagnetism = true);
     bool operator==(RigidBody& other);
     Vector2 GetOverlap(RigidBody other);
     bool IsColliding(RigidBody other);
     Vector2 GetNormal(RigidBody other);
     void AddForce(Vector2 Force);
     void Update(float delta);
-    Vector2 Center();
-    SDL_Rect GetRect();
+    Vector2 Center() const;
+    SDL_Rect GetRect() const;
 };
