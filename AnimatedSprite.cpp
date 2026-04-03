@@ -4,10 +4,7 @@
 #include "MediaManager.hpp"
 #include "Math.hpp"
 
-AnimatedSprite::AnimatedSprite(SDL_Renderer* _renderer, std::vector<std::string> filenames, bool _animated, int _framerate) : Sprite(_renderer, filenames[0]), advanceFrame(60 / _framerate){
-    for (std::string filename : filenames) {
-        textures.push_back(MediaManager::GetInstance().Read(renderer, filename.c_str(), src.w, src.h));
-    }
+AnimatedSprite::AnimatedSprite(SDL_Renderer* _renderer, std::string spritesheet, bool _animated, int _framerate) : Sprite(_renderer, spritesheet), advanceFrame(60 / _framerate){
     animated = _animated;
     framerate = _framerate;
 }
@@ -19,11 +16,13 @@ void AnimatedSprite::Draw() {
         //Reset the timer
         advanceFrame.Set();
     }
-    SDL_RenderCopy(renderer, textures[frame], &src, &dst);
+    src.x = frame * 16;
+    src.y = 3 * 16;
+    SDL_RenderCopy(renderer, texture, &src, &dst);
 }
 
 void AnimatedSprite::Set(int _frame) {
-    frame = _frame % textures.size();
+    frame = _frame % 4;
 }
 
 void AnimatedSprite::Play() {

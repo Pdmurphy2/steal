@@ -9,14 +9,14 @@
 
 class AnimatedSprite : public Sprite {
 protected:
-    std::vector<SDL_Texture*> textures;
+    std::string textures;
     int frame = 0;
     bool animated = false;
     int framerate = 12;
     Timer advanceFrame;
 
 public:
-    AnimatedSprite(SDL_Renderer* _renderer, std::vector<std::string> filenames, bool _animated = true, int _framerate = 12);
+    AnimatedSprite(SDL_Renderer* _renderer, std::string spritesheet, bool _animated = true, int _framerate = 12);
     void Draw();
     void Play();
     void Pause();

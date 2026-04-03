@@ -3,6 +3,7 @@
 #include "RigidBody.hpp"
 #include "Buffer.hpp"
 #include "Sprite.hpp"
+#include "AnimatedSprite.hpp"
 #include "Camera.hpp"
 #include <SDL2/SDL.h>
 #include <string>
@@ -16,7 +17,7 @@ public:
     Buffer Grounded = Buffer(7);
     Buffer Jumping = Buffer(7);
     RigidBody* Body = nullptr;
-    Sprite Character;
+    AnimatedSprite Character;
 
 private:
     const float MAX_SPEED = 400.0;

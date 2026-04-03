@@ -10,8 +10,10 @@ Sprite::Sprite(SDL_Renderer* _renderer, std::string name) {
     texture = MediaManager::GetInstance().Read(renderer, name.c_str(), src.w, src.h);
     src.x=0; 
     src.y=0;
-    src.w *= PIXEL_SCALING;
-    src.h *= PIXEL_SCALING;
+    // src.w *= PIXEL_SCALING;
+    // src.h *= PIXEL_SCALING;
+    src.w = 16;
+    src.h = 16;
     dst.w=src.w;
     dst.h=src.h;
 }

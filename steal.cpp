@@ -44,7 +44,7 @@ int main(int argc, char* args[]) {
         return -1;
 
     SDL_Event event;
-    Player player = Player("Player.bmp", renderer);
+    Player player = Player("SpritesPlayer.bmp", renderer);
     RigidBody box = RigidBody({200, 390}, 80, 40, true, false);
     RigidBody box1 = RigidBody({500, 360}, 80, 80, true, false);
     RigidBody box2 = RigidBody({900, 420}, 120, 20, true, false);
