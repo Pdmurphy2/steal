@@ -3,16 +3,16 @@
 #include "RigidBody.hpp"
 #include <algorithm>
 #include <SDL2/SDL.h>
+#include <string>
 
-RigidBody::RigidBody(Vector2 position, float width, float height, bool _static, bool metal, bool blocksMagnetism) {
+RigidBody::RigidBody(Vector2 position, float width, float height, bool _static, std::string type /* = "" */, bool blocksMagnetism /* = true */) {
     Width = width;
     Height = height;
     Position = position;
     Static = _static;
     BlocksMagnetism = blocksMagnetism;
     Physics::GetInstance().AddRigidBody(this);
-    if (metal)
-        Physics::GetInstance().AddMetalObject(this);
+    if (type == "metal") { Physics::GetInstance().AddMetalObject(this); }
 }
 
 bool RigidBody::operator==(RigidBody& other) {

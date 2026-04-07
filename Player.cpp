@@ -53,7 +53,7 @@ bool lineHitsObstacle(const Vector2& start, const Vector2& end, const RigidBody&
 }
 
 Player::Player(std::string filename, SDL_Renderer* renderer) : Character(renderer, filename) {
-    Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false, false);
+    Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false);
 }
 
 Vector2 Player::MovementDirection() {

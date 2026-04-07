@@ -43,14 +43,14 @@ int main(int argc, char* args[]) {
 
     SDL_Event event;
     Player player = Player("SpritesPlayer.bmp", renderer);
-    RigidBody box = RigidBody({200, 390}, 80, 40, true, false);
-    RigidBody box1 = RigidBody({500, 360}, 80, 80, true, false);
-    RigidBody box2 = RigidBody({900, 420}, 120, 20, true, false);
-    RigidBody floor = RigidBody({0, LEVEL_H - 10}, LEVEL_W, 10, true, false);
-    RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true, false);
-    RigidBody rightWall = RigidBody({LEVEL_W - 10, 0}, 10, LEVEL_H, true, false);
+    RigidBody box = RigidBody({200, 390}, 80, 40, true);
+    RigidBody box1 = RigidBody({500, 360}, 80, 80, true);
+    RigidBody box2 = RigidBody({900, 420}, 120, 20, true);
+    RigidBody floor = RigidBody({0, LEVEL_H - 10}, LEVEL_W, 10, true);
+    RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true);
+    RigidBody rightWall = RigidBody({LEVEL_W - 10, 0}, 10, LEVEL_H, true);
     RigidBody MetalObjects[] = {
-        RigidBody({100, 0}, 25, 25, false, true),
+        RigidBody({100, 0}, 25, 25, false, "metal"),
     };
 
     // TEST

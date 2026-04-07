@@ -1,6 +1,7 @@
 #pragma once
 #include "Math.hpp"
 #include <SDL2/SDL.h>
+#include <string>
 
 class RigidBody {
 private:
@@ -17,7 +18,7 @@ public:
     bool Static = false;
     bool BlocksMagnetism = true;
 
-    RigidBody(Vector2 position, float width, float height, bool _static, bool metal, bool blocksMagnetism = true);
+    RigidBody(Vector2 position, float width, float height, bool _static, std::string type = "", bool blocksMagnetism = true);
     bool operator==(RigidBody& other);
     Vector2 GetOverlap(RigidBody other);
     bool IsColliding(RigidBody other);

@@ -19,9 +19,11 @@ public:
 
     std::vector<RigidBody*> Objects;
     std::vector<RigidBody*> MetalObjects;
+    std::vector<RigidBody*> HazardObjects;
     long int frame = 0;
 
     void AddRigidBody(RigidBody* object);
     void AddMetalObject(RigidBody* object);
+    void AddHazardObject(RigidBody* object);
     void Update(float delta);
 };
