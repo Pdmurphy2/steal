@@ -1,14 +1,8 @@
-#include <iostream>
-#include <SDL2/SDL.h>
-#include "Player.hpp"
-#include "Camera.hpp"
-#include "RigidBody.hpp"
-#include "Physics.hpp"
-#include "ArrowIndicator.hpp"
-#include "Collectible.hpp"
-#include "Global.h"
+#include "Game.hpp"
 
-using namespace std;
+int main(int argc, char* argv[]) {
+    (void)argc;
+    (void)argv;
 
 int error(string s) {
     cerr << s << "! SDL Error: " << SDL_GetError() << endl;
@@ -135,4 +129,6 @@ int main(int argc, char* args[]) {
     cleanup(window, renderer);
 
     return 0;
+    Game game;
+    return game.run();
 }

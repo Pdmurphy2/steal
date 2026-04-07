@@ -6,6 +6,7 @@
 #include "AnimatedSprite.hpp"
 #include "Camera.hpp"
 #include <SDL2/SDL.h>
+#include <memory>
 #include <string>
 
 class Player {
@@ -21,7 +22,7 @@ public:
     Buffer Grounded = Buffer(7);
     Buffer Jumping = Buffer(7);
     Buffer PushTakeoffGrace = Buffer(7);
-    RigidBody* Body = nullptr;
+    std::unique_ptr<RigidBody> Body;
     AnimatedSprite Character;
 
 private:
@@ -34,6 +35,9 @@ private:
     const float ROCKET_JUMP_SCALE = 1.5f;
     const float AIR_PUSH_SCALE = 0.4f;
 
+    static bool isLineWithinRange(float lineAxisStart, float lineDelta, float obstacleRangeStart, float obstacleRangeEnd,
+                                  float& overlapLineStart, float& overlapLineEnd);
+    static bool lineHitsObstacle(const Vector2& start, const Vector2& end, const RigidBody& obstacle);
     Vector2 MovementDirection();
     void ClampSpeed();
     void ResetPushTakeoffGrace();

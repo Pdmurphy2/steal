@@ -10,13 +10,8 @@
 #include <cmath>
 #include <string>
 
-// Collision helpers for magnet line of sight checks
-namespace {
-
-// Check if the line overlaps with obstacle's range on a single axis
-bool isLineWithinRange(float lineAxisStart, float lineDelta, float obstacleRangeStart, float obstacleRangeEnd,
-                       float& overlapLineStart, float& overlapLineEnd) {
-    
+bool Player::isLineWithinRange(float lineAxisStart, float lineDelta, float obstacleRangeStart, float obstacleRangeEnd,
+                               float& overlapLineStart, float& overlapLineEnd) {
     // If line barely moves then check if it's already in range
     const float EPSILON = 0.00001f;
     if (std::abs(lineDelta) <= EPSILON)
@@ -36,8 +31,7 @@ bool isLineWithinRange(float lineAxisStart, float lineDelta, float obstacleRange
     return overlapLineEnd >= overlapLineStart;
 }
 
-// Check if the player line of sight line passes through obstacle's rectangle
-bool lineHitsObstacle(const Vector2& start, const Vector2& end, const RigidBody& obstacle) {
+bool Player::lineHitsObstacle(const Vector2& start, const Vector2& end, const RigidBody& obstacle) {
     Vector2 lineDelta = end - start;
     float overlapStartLinePosition = 0.0f;
     float overlapEndLinePosition = 1.0f;
@@ -50,10 +44,10 @@ bool lineHitsObstacle(const Vector2& start, const Vector2& end, const RigidBody&
 
     return true;
 }
-}
 
 Player::Player(std::string filename, SDL_Renderer* renderer) : Character(renderer, filename) {
     Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false);
+    Body = std::make_unique<RigidBody>(Vector2{0, 400}, Character.Size().x, Character.Size().y, false, false);
 }
 
 Vector2 Player::MovementDirection() {
@@ -88,7 +82,7 @@ float Player::getMagnetInfluenceScale(float distance) const {
 }
 
 bool Player::isValidMagnetTarget(const RigidBody* target) const {
-    if (Body == nullptr || target == nullptr || target == Body)
+    if (Body == nullptr || target == nullptr || target == Body.get())
         return false;
 
     Vector2 playerCenter = Body->Center();
@@ -96,9 +90,9 @@ bool Player::isValidMagnetTarget(const RigidBody* target) const {
     if (playerCenter.DistanceTo(targetCenter) > MAGNET_RADIUS)
         return false;
 
-    // Obstacle bodies between the player and the target stops the magnet effect.
+    // Obstacle bodies between the player and the target stops the magnet effect
     for (RigidBody* obstacle : Physics::GetInstance().Objects) {
-        if (obstacle == nullptr || obstacle == Body || obstacle == target)
+        if (obstacle == nullptr || obstacle == Body.get() || obstacle == target)
             continue;
         if (!obstacle->BlocksMagnetism)
             continue;

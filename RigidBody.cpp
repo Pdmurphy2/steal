@@ -34,10 +34,10 @@ Vector2 RigidBody::GetOverlap(RigidBody other) {
 bool RigidBody::IsColliding(RigidBody other) {
     //Get overlap between two colliders
     Vector2 overlap = GetOverlap(other);
-    //If there the overlap is more than zero: they are colliding
-    if (overlap.x < 0)
+    //If there the overlap zero or more: they are colliding
+    if (overlap.x <= 0)
         return false;
-    if (overlap.y < 0)
+    if (overlap.y <= 0)
         return false;
     return true;
 }

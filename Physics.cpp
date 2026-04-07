@@ -21,6 +21,12 @@ void Physics::AddHazardObject(RigidBody* object) {
     HazardObjects.push_back(object);
 }
 
+void Physics::Clear() {
+    Objects.clear();
+    MetalObjects.clear();
+    frame = 0;
+}
+
 void Physics::Update(float delta) {
     frame++;
     for (RigidBody* rbp : Objects) {
