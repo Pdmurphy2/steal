@@ -24,6 +24,7 @@ void Physics::AddHazardObject(RigidBody* object) {
 void Physics::Clear() {
     Objects.clear();
     MetalObjects.clear();
+    HazardObjects.clear();
     frame = 0;
 }
 

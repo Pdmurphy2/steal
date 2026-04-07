@@ -169,7 +169,8 @@ void Level::addBlocks(const vector<string>& rows) {
 }
 
 RigidBody& Level::addRigidBody(float x, float y, float width, float height, bool isStatic, bool metal) {
-    rigidBodies.push_back(make_unique<RigidBody>(Vector2{x, y}, width, height, isStatic, metal));
+    string bodyType = metal ? "metal" : "";
+    rigidBodies.push_back(make_unique<RigidBody>(Vector2{x, y}, width, height, isStatic, bodyType));
     return *rigidBodies.back();
 }
 
