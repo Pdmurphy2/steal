@@ -265,7 +265,7 @@ void ArrowIndicator::drawMagnetArrows(SDL_Renderer* renderer, const Camera& cam,
     float playerRadius = std::max(player.Body->Width, player.Body->Height) * 0.5f;
 
     for (RigidBody* metalObject : metalObjects) {
-        if (metalObject == nullptr || metalObject == player.Body) continue;
+        if (metalObject == nullptr || metalObject == player.Body.get()) continue;
 
         ArrowData arrowData;  
         // Skip if direction/distance data is invalid

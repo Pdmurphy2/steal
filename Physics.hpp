@@ -23,5 +23,6 @@ public:
 
     void AddRigidBody(RigidBody* object);
     void AddMetalObject(RigidBody* object);
+    void Clear();
     void Update(float delta);
 };
