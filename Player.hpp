@@ -16,6 +16,7 @@ public:
     bool MetalPull = false;
     bool PreviewPush = false;
     bool PreviewPull = false;
+    bool isAlive = true;
 
     Buffer Grounded = Buffer(7);
     Buffer Jumping = Buffer(7);

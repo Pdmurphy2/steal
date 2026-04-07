@@ -55,6 +55,9 @@ int main(int argc, char* args[]) {
         RigidBody({100, 0}, 25, 25, false, "metal"), //Can
         RigidBody({450, 300}, 10, 10, true, "metal") //Post
     };
+    RigidBody HazardObjects[] = {
+        RigidBody({0, 100}, 100, 100, false, "hazard")
+    };
 
     Camera cam(SCREEN_W, SCREEN_H); // Camera screen size (pixels)
     cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level (pixels)
@@ -117,6 +120,23 @@ int main(int argc, char* args[]) {
             
             // Reset fill color for the block
             SDL_SetRenderDrawColor(renderer, WHITE, 255);
+            SDL_RenderFillRect(renderer, &blockScreenRect);
+
+            // Draw a black outline on edges
+            SDL_SetRenderDrawColor(renderer, GRAY, 255);
+            SDL_RenderDrawRect(renderer, &blockScreenRect);
+        }
+
+        // Draw hazard objects
+        for (RigidBody rb : HazardObjects) {
+            // Convert block from world space to screen space using camera conversion
+            SDL_Rect blockScreenRect = cam.worldToScreenRect(rb.GetRect());
+
+            // Skip drawing if block is fully off screen
+            if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W) continue;
+
+            // Reset fill color for the block
+            SDL_SetRenderDrawColor(renderer, RED, 255);
             SDL_RenderFillRect(renderer, &blockScreenRect);
 
             // Draw a black outline on edges

@@ -12,7 +12,13 @@ RigidBody::RigidBody(Vector2 position, float width, float height, bool _static, 
     Static = _static;
     BlocksMagnetism = blocksMagnetism;
     Physics::GetInstance().AddRigidBody(this);
-    if (type == "metal") { Physics::GetInstance().AddMetalObject(this); }
+
+    // "Metal" objects are objects which can be pushed/pulled by gravity
+    
+    if (type.find("metal") != std::string::npos)  { Physics::GetInstance().AddMetalObject(this);  }
+
+    // "Hazard" objects are objects which kill the player if they touch it
+    if (type.find("hazard") != std::string::npos) { Physics::GetInstance().AddHazardObject(this); }
 }
 
 bool RigidBody::operator==(RigidBody& other) {

@@ -16,6 +16,7 @@ public:
     bool Grounded = false;
     RigidBody* Floor = nullptr;
     bool Static = false;
+    std::string type;
     bool BlocksMagnetism = true;
 
     RigidBody(Vector2 position, float width, float height, bool _static, std::string type = "", bool blocksMagnetism = true);
