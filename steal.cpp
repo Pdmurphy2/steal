@@ -53,6 +53,8 @@ int main(int argc, char* args[]) {
         RigidBody({100, 0}, 25, 25, false, true),
     };
 
+    // TEST
+
     Camera cam(SCREEN_W, SCREEN_H); // Camera screen size
     cam.setWorldSize(LEVEL_W, LEVEL_H); // World boundaries to keep camera inside level
     cam.setMaxLookAheadSpeed(player.getMaxSpeed()); // Set player max speed for look ahead scaling
