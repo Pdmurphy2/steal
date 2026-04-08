@@ -5,7 +5,12 @@
 #include "Sprite.hpp"
 #include "Camera.hpp"
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_mixer.h>
 #include <string>
+
+
+void loadSounds();
+void destroySounds();
 
 class Player {
 public:

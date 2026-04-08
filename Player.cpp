@@ -5,7 +5,65 @@
 #include "Camera.hpp"
 #include "Sprite.hpp"
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_mixer.h>
 #include <string>
+//Variables for the sound effects that will be loaded in
+Mix_Chunk* e_Pull = NULL;
+Mix_Chunk* e_Push = NULL;
+Mix_Chunk* e_Jump = NULL;
+
+//loads sound files into SDL mixer
+void loadSounds() {
+    e_Pull = Mix_LoadWAV("resources/audio/magnetPull_final.wav");
+    e_Push = Mix_LoadWAV("resources/audio/magnet repel_final.wav");
+    e_Jump = Mix_LoadWAV("resources/audio/jump.wav");
+}
+
+//Free sound effects from memory
+void destroySounds() {
+Mix_FreeChunk( e_Pull );
+Mix_FreeChunk( e_Push );
+Mix_FreeChunk( e_Jump );
+}
+
+// Controls which sound effects are played and stopped
+void playSoundEffect(int soundEffectId){
+
+    
+    static int PullChannel = -1;
+    static int PushChannel = -1;
+    
+    switch (soundEffectId)
+    {
+    case 1: // Plays pull sound effect
+        if (PullChannel == -1)
+        PullChannel = Mix_PlayChannel(-1, e_Pull, -1);
+        break;
+    case 2: // plays push sound effect
+        if (PushChannel == -1)
+        PushChannel = Mix_PlayChannel(-1, e_Push, -1);
+        break;
+    case 3: // plays jump sound effect
+        Mix_PlayChannel(-1, e_Jump, 0);
+        break;
+    case 4: // stops pull sound effect
+        if (PullChannel != -1) {
+        Mix_HaltChannel(PullChannel);
+        PullChannel = -1;
+        }
+        break;
+    case 5: //stops push sound effect
+        if (PushChannel != -1) {
+        Mix_HaltChannel(PushChannel);
+        PushChannel = -1;
+    }
+        break;
+    }
+
+
+    
+
+}
 
 Player::Player(std::string filename, SDL_Renderer* renderer) : Character(renderer, filename) {
     Body = new RigidBody({0, 400}, Character.Size().x, Character.Size().y, false, false);
@@ -34,10 +92,17 @@ void Player::Input(SDL_Event event) {
             MoveLeft = true;
         else if (key == SDLK_d || key == SDLK_RIGHT)
             MoveRight = true;
-        else if (key == SDLK_LSHIFT || key == SDLK_j)
+        else if (key == SDLK_LSHIFT || key == SDLK_j){
             MetalPush = true;
-        else if (key == SDLK_LCTRL || key == SDLK_k)
+            // plays push sound effect
+            playSoundEffect(2);
+        }
+        else if (key == SDLK_LCTRL || key == SDLK_k) {
             MetalPull = true;
+
+            //plays pull sound effect
+            playSoundEffect(1);
+        }     
         else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE)
             Jump();
     } else if (event.type == SDL_KEYUP) {
@@ -45,10 +110,14 @@ void Player::Input(SDL_Event event) {
             MoveLeft = false;
         else if (key == SDLK_d || key == SDLK_RIGHT)
             MoveRight = false;
-        else if (key == SDLK_LSHIFT || key == SDLK_j)
+        else if (key == SDLK_LSHIFT || key == SDLK_j){
             MetalPush = false;
-        else if (key == SDLK_LCTRL || key == SDLK_k)
+            playSoundEffect(5);
+        }
+        else if (key == SDLK_LCTRL || key == SDLK_k){
             MetalPull = false;
+            playSoundEffect(4);
+        }
     }
 }
 
@@ -94,6 +163,10 @@ void Player::Update(float delta) {
 
     //If grounded and jump buffers are active
     if (Jumping.Get() && Grounded.Get()) {
+        
+        //JUmp sound effect only plays when buffers active
+        playSoundEffect(3);
+        
         //Disable buffers
         Grounded.Set(false);
         Body->Grounded = false;

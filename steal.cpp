@@ -1,5 +1,6 @@
 #include <iostream>
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_mixer.h>
 #include "Player.hpp"
 #include "Camera.hpp"
 #include "RigidBody.hpp"
@@ -16,8 +17,8 @@ int error(string s) {
 }
 
 int init(SDL_Window* &window, SDL_Renderer* &renderer, int width, int height) {
-    // Initialize SDL
-    if (SDL_Init(SDL_INIT_VIDEO) < 0) return error("SDL could not initialize");
+    // Initialize SDL and Audio
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO ) < 0) return error("SDL could not initialize");
 
     // Create window
     window = SDL_CreateWindow("STEAL!", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height, SDL_WINDOW_SHOWN);
@@ -27,21 +28,46 @@ int init(SDL_Window* &window, SDL_Renderer* &renderer, int width, int height) {
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
     if (renderer == NULL) return error("Renderer could not be created");
 
+     //Initialize SDL_mixer
+    
+    Mix_Init(MIX_INIT_OGG);
+    
+    if( Mix_OpenAudio( 44100, MIX_DEFAULT_FORMAT, 2, 8192 ) < 0 )
+    {
+        return error( "SDL_mixer could not initialize! SDL_mixer Error" );
+        
+    }
+
     return 0;
+}
+// Plays background music, loops until program ends
+Mix_Music* b_Music = NULL;
+void playMusic() {
+    Mix_Music* b_Music = Mix_LoadMUS( "resources/audio/BackgroundMusic.ogg" );
+    Mix_PlayMusic( b_Music, -1 );
+    Mix_VolumeMusic(30);
 }
 
 void cleanup(SDL_Window* &window, SDL_Renderer* &renderer) {
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
+    destroySounds();
+    Mix_FreeMusic(b_Music);
+    Mix_Quit();
     SDL_Quit();
 }
 
 int main(int argc, char* args[]) {
+    
     SDL_Window* window;
     SDL_Renderer* renderer;
     
     if (init(window, renderer, 640, 480) != 0)
         return -1;
+
+    
+    loadSounds();
+    playMusic();
 
     SDL_Event event;
     Player player = Player("Player.bmp", renderer);
@@ -52,8 +78,8 @@ int main(int argc, char* args[]) {
     RigidBody leftWall = RigidBody({0, 0}, 10, LEVEL_H, true, false);
     RigidBody rightWall = RigidBody({LEVEL_W - 10, 0}, 10, LEVEL_H, true, false);
     RigidBody MetalObjects[] = {
-        RigidBody({100, 0}, 25, 25, false, true), //Can
-        RigidBody({450, 300}, 10, 10, true, true) //Post
+    RigidBody({100, 0}, 25, 25, false, true), //Can
+    RigidBody({450, 300}, 10, 10, true, true) //Post
     };
 
     Camera cam(SCREEN_W, SCREEN_H); // Camera screen size (pixels)
