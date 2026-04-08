@@ -36,7 +36,12 @@ string Level::tileErrorMessage(const string& filePath, char tile, int tileX, int
 
 void Level::parseTile(Level::ParsedLevelData& levelData, const string& filePath, char tile, int tileX, int tileY) {
     switch (tile) {
+
+        // Handled in other function
         case EMPTY_TILE:
+        case BLOCK_TILE:
+        case WORLD_WALL_TILE:
+        case WORLD_FLOOR_TILE:
             return;
 
         case PLAYER_SPAWN_TILE:
@@ -47,11 +52,6 @@ void Level::parseTile(Level::ParsedLevelData& levelData, const string& filePath,
             levelData.playerSpawnTile = {tileX, tileY};
             return;
 
-        case BLOCK_TILE:
-        case WORLD_WALL_TILE:
-        case WORLD_FLOOR_TILE:
-            return;
-
         case METAL_TILE:
             levelData.metalObjects.push_back({tileX, tileY, false});
             return;
@@ -60,15 +60,39 @@ void Level::parseTile(Level::ParsedLevelData& levelData, const string& filePath,
             levelData.metalObjects.push_back({tileX, tileY, true});
             return;
 
+        case HAZARD_TILE:
+            levelData.hazardObjects.push_back({tileX, tileY, false});
+            return;
+
+        case FIXED_HAZARD_TILE:
+            levelData.hazardObjects.push_back({tileX, tileY, true});
+            return;
+
+        case METAL_HAZARD_TILE:
+            levelData.metalHazardObjects.push_back({tileX, tileY, false});
+            return;
+
+        case FIXED_METAL_HAZARD_TILE:
+            levelData.metalHazardObjects.push_back({tileX, tileY, true});
+            return;
+
         case CROWN_TILE:
             levelData.collectibles.push_back({"crown.bmp", tileX, tileY});
+            return;
+
+        case COIN_BAG_TILE:
+            levelData.collectibles.push_back({"coin_bag.bmp", tileX, tileY});
+            return;
+
+        case GEM_TILE:
+            levelData.collectibles.push_back({"gem.bmp", tileX, tileY});
             return;
 
         case '\t':
             throw runtime_error("Tabs cannot be used. Use '.' for empty tiles. Error in " + filePath);
 
         case ' ':
-            throw runtime_error("Spaces cannot be used. Use '.' for empty tiles. Error in" + filePath);
+            throw runtime_error("Spaces cannot be used. Use '.' for empty tiles. Error in " + filePath);
 
         default:
             throw runtime_error(tileErrorMessage(filePath, tile, tileX, tileY));
@@ -87,7 +111,7 @@ Level::ParsedLevelData Level::readLevelFile(const string& filePath) {
 
     while (getline(levelFile, line)) {
         levelData.rows.push_back(line);
-        levelData.widthInTiles = max(levelData.widthInTiles, (int)line.size());
+        levelData.tileWidth = max(levelData.tileWidth, (int)line.size());
 
         for (int tileX = 0; tileX < (int)line.size(); ++tileX) {
             parseTile(levelData, filePath, line[tileX], tileX, tileY);
@@ -96,9 +120,9 @@ Level::ParsedLevelData Level::readLevelFile(const string& filePath) {
         tileY++;
     }
 
-    levelData.heightInTiles = tileY;
+    levelData.tileHeight = tileY;
 
-    if (levelData.widthInTiles == 0 || levelData.heightInTiles == 0) {
+    if (levelData.tileWidth == 0 || levelData.tileHeight == 0) {
         throw runtime_error("Level file is empty: " + filePath);
     }
 
@@ -119,8 +143,8 @@ void Level::loadFromFile(const string& filePath) {
     collectibles.clear();
     basicBlocks.clear();
 
-    worldWidth = levelData.widthInTiles * TILE_SIZE;
-    worldHeight = levelData.heightInTiles * TILE_SIZE;
+    worldWidth = levelData.tileWidth * TILE_SIZE;
+    worldHeight = levelData.tileHeight * TILE_SIZE;
 
     player = make_unique<Player>("SpritesPlayer.bmp", renderer);
     playerSpawnPosition = {levelData.playerSpawnTile.x * TILE_SIZE, levelData.playerSpawnTile.y * TILE_SIZE};
@@ -128,9 +152,20 @@ void Level::loadFromFile(const string& filePath) {
     player->Body->Velocity = {0, 0};
 
     addBlocks(levelData.rows);
+    addFixedHazards(levelData.rows);
 
     for (const MetalObjectData& metalObject : levelData.metalObjects) {
         addMetalObject(metalObject.tileX, metalObject.tileY, metalObject.isStatic);
+    }
+
+    for (const HazardObjectData& hazardObject : levelData.hazardObjects) {
+        if (hazardObject.isStatic)
+            continue;
+        addHazardObject(hazardObject.tileX, hazardObject.tileY, hazardObject.isStatic);
+    }
+
+    for (const MetalHazardObjectData& metalHazardObject : levelData.metalHazardObjects) {
+        addMetalHazardObject(metalHazardObject.tileX, metalHazardObject.tileY, metalHazardObject.isStatic);
     }
 
     for (const CollectibleData& collectible : levelData.collectibles) {
@@ -168,9 +203,32 @@ void Level::addBlocks(const vector<string>& rows) {
     }
 }
 
-RigidBody& Level::addRigidBody(float x, float y, float width, float height, bool isStatic, bool metal) {
-    string bodyType = metal ? "metal" : "";
-    rigidBodies.push_back(make_unique<RigidBody>(Vector2{x, y}, width, height, isStatic, bodyType));
+void Level::addFixedHazards(const vector<string>& rows) {
+    for (int tileY = 0; tileY < (int)rows.size(); ++tileY) {
+        const string& row = rows[tileY];
+        int tileX = 0;
+
+        while (tileX < (int)row.size()) {
+            if (row[tileX] != FIXED_HAZARD_TILE) {
+                tileX++;
+                continue;
+            }
+
+            // Remember starting tile
+            int startX = tileX;
+            while (tileX < (int)row.size() && row[tileX] == FIXED_HAZARD_TILE) {
+                tileX++;
+            }
+
+            // Create 1 wide block from consecutive tiles
+            int tileWidth = tileX - startX;
+            addHazardObject(startX, tileY, true, tileWidth, 1);
+        }
+    }
+}
+
+RigidBody& Level::addRigidBody(float x, float y, float width, float height, bool isStatic, const string& type) {
+    rigidBodies.push_back(make_unique<RigidBody>(Vector2{x, y}, width, height, isStatic, type));
     return *rigidBodies.back();
 }
 
@@ -180,15 +238,33 @@ void Level::addBlock(int tileX, int tileY, int tileWidth, int tileHeight) {
     int worldWidth = tileWidth * TILE_SIZE;
     int worldHeight = tileHeight * TILE_SIZE;
 
-    addRigidBody(worldX, worldY, worldWidth, worldHeight, true, false);
+    addRigidBody(worldX, worldY, worldWidth, worldHeight, true);
     basicBlocks.push_back({worldX, worldY, worldWidth, worldHeight});
 }
 
-void Level::addMetalObject(int tileX, int tileY, bool isStatic) {
+void Level::addMetalObject(int tileX, int tileY, bool isStatic, int tileWidth, int tileHeight) {
+    int worldX = tileX * TILE_SIZE;
+    int worldY = tileY * TILE_SIZE;
+    int worldWidth = tileWidth * TILE_SIZE;
+    int worldHeight = tileHeight * TILE_SIZE;
+
+    addRigidBody(worldX, worldY, worldWidth, worldHeight, isStatic, "metal");
+}
+
+void Level::addHazardObject(int tileX, int tileY, bool isStatic, int tileWidth, int tileHeight) {
+    int worldX = tileX * TILE_SIZE;
+    int worldY = tileY * TILE_SIZE;
+    int worldWidth = tileWidth * TILE_SIZE;
+    int worldHeight = tileHeight * TILE_SIZE;
+
+    addRigidBody(worldX, worldY, worldWidth, worldHeight, isStatic, "hazard");
+}
+
+void Level::addMetalHazardObject(int tileX, int tileY, bool isStatic) {
     int worldX = tileX * TILE_SIZE;
     int worldY = tileY * TILE_SIZE;
 
-    addRigidBody(worldX, worldY, TILE_SIZE, TILE_SIZE, isStatic, true);
+    addRigidBody(worldX, worldY, TILE_SIZE, TILE_SIZE, isStatic, "metal hazard");
 }
 
 void Level::addCollectible(const string& spriteName, int tileX, int tileY) {
@@ -198,12 +274,54 @@ void Level::addCollectible(const string& spriteName, int tileX, int tileY) {
     collectibles.push_back(make_unique<Collectible>(renderer, spriteName, worldX, worldY));
 }
 
+// Assist with hazard collsion to not feel to sensitive
+SDL_Rect Level::shrinkRect(SDL_Rect rect, int shrinkX, int shrinkY) {
+    rect.x += shrinkX;
+    rect.y += shrinkY;
+    rect.w = max(0, rect.w - (shrinkX * 2));
+    rect.h = max(0, rect.h - (shrinkY * 2));
+    return rect;
+}
+
+bool Level::rectanglesAreSeparated(const SDL_Rect& firstRect, const SDL_Rect& secondRect) {
+    if (firstRect.x > secondRect.x + secondRect.w)
+        return true;
+    if (firstRect.x + firstRect.w < secondRect.x)
+        return true;
+    if (firstRect.y > secondRect.y + secondRect.h)
+        return true;
+    if (firstRect.y + firstRect.h < secondRect.y)
+        return true;
+
+    return false;
+}
+
 void Level::handleEvent(const SDL_Event& event) {
     player->Input(event);
 }
 
 float Level::playerCenterX() const {
     return player->Body->Position.x + (player->Body->Width * 0.5f);
+}
+
+bool Level::isTouchingHazard() const {
+    for (RigidBody* hazardObject : Physics::GetInstance().HazardObjects) {
+        if (hazardObject == nullptr)
+            continue;
+
+        
+        int hazardShrinkX = 0;
+        if (hazardObject->Static) hazardShrinkX = 4; // shrink so hazard side doesn't kill player on adjacent block
+
+        SDL_Rect playerRect = shrinkRect(player->Body->GetRect(), hazardShrinkX, 0);
+        SDL_Rect hazardRect = shrinkRect(hazardObject->GetRect(), hazardShrinkX, 0);
+        bool separated = rectanglesAreSeparated(playerRect, hazardRect);
+
+        if (!separated)
+            return true;
+    }
+
+    return false;
 }
 
 bool Level::isPlayerOutsideLevelBounds() const {
@@ -236,11 +354,23 @@ void Level::update(float delta) {
         collectible->checkCollectedBy(*player->Body);
     }
 
-    if (isPlayerOutsideLevelBounds()) {
+    if (isTouchingHazard() || isPlayerOutsideLevelBounds()) {
         respawnPlayer();
     }
 
     cam.update(playerCenterX(), player->Body->Velocity.x, delta);
+}
+
+bool Level::isComplete() const {
+    if (collectibles.empty())
+        return false;
+
+    for (const unique_ptr<Collectible>& collectible : collectibles) {
+        if (!collectible->isCollected())
+            return false;
+    }
+
+    return true;
 }
 
 void Level::drawBlocks() {
@@ -251,6 +381,9 @@ void Level::drawBlocks() {
 
         SDL_SetRenderDrawColor(renderer, GRAY, 255);
         SDL_RenderFillRect(renderer, &blockScreenRect);
+
+        SDL_SetRenderDrawColor(renderer, BLACK, 255);
+        SDL_RenderDrawRect(renderer, &blockScreenRect);
     }
 }
 
@@ -266,7 +399,7 @@ void Level::drawMetalObject(const RigidBody& metalObject) {
 
     SDL_RenderFillRect(renderer, &blockScreenRect);
 
-    SDL_SetRenderDrawColor(renderer, GRAY, 255);
+    SDL_SetRenderDrawColor(renderer, BLACK, 255);
     SDL_RenderDrawRect(renderer, &blockScreenRect);
 }
 
@@ -274,7 +407,60 @@ void Level::drawMetalObjects() {
     for (RigidBody* rb : Physics::GetInstance().MetalObjects) {
         if (rb == nullptr)
             continue;
+        if (rb->type.find("hazard") != string::npos)
+            continue;
         drawMetalObject(*rb);
+    }
+}
+
+void Level::drawMetalHazardObject(const RigidBody& hazardObject, const SDL_Rect& blockScreenRect) {
+    if (hazardObject.Static)
+        SDL_SetRenderDrawColor(renderer, STEEL_BLUE, 255);
+    else
+        SDL_SetRenderDrawColor(renderer, WHITE, 255);
+
+    SDL_RenderFillRect(renderer, &blockScreenRect);
+
+    SDL_Rect innerRect = blockScreenRect;
+    innerRect.x += 3;
+    innerRect.y += 3;
+    innerRect.w = max(0, innerRect.w - 6);
+    innerRect.h = max(0, innerRect.h - 6);
+
+    SDL_SetRenderDrawColor(renderer, RED, 255);
+    SDL_RenderFillRect(renderer, &innerRect);
+}
+
+void Level::drawNormalHazardObject(const RigidBody& hazardObject, const SDL_Rect& blockScreenRect) {
+    if (hazardObject.Static)
+        SDL_SetRenderDrawColor(renderer, RED, 255);
+    else
+        SDL_SetRenderDrawColor(renderer, SKY_BLUE, 255);
+
+    SDL_RenderFillRect(renderer, &blockScreenRect);
+}
+
+void Level::drawHazardObject(const RigidBody& hazardObject) {
+    SDL_Rect blockScreenRect = cam.worldToScreenRect(hazardObject.GetRect());
+    if (blockScreenRect.x + blockScreenRect.w < 0 || blockScreenRect.x > SCREEN_W)
+        return;
+
+    bool isMetalHazard = hazardObject.type.find("metal") != string::npos;
+
+    if (isMetalHazard)
+        drawMetalHazardObject(hazardObject, blockScreenRect);
+    else
+        drawNormalHazardObject(hazardObject, blockScreenRect);
+
+    SDL_SetRenderDrawColor(renderer, BLACK, 255);
+    SDL_RenderDrawRect(renderer, &blockScreenRect);
+}
+
+void Level::drawHazardObjects() {
+    for (RigidBody* rb : Physics::GetInstance().HazardObjects) {
+        if (rb == nullptr)
+            continue;
+        drawHazardObject(*rb);
     }
 }
 
@@ -287,6 +473,7 @@ void Level::drawCollectibles() {
 void Level::draw() {
     drawBlocks();
     drawMetalObjects();
+    drawHazardObjects();
     drawCollectibles();
 
     arrowIndicator.drawMagnetArrows(renderer, cam, *player, Physics::GetInstance().MetalObjects);

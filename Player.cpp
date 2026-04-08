@@ -46,7 +46,11 @@ bool Player::lineHitsObstacle(const Vector2& start, const Vector2& end, const Ri
 }
 
 Player::Player(std::string filename, SDL_Renderer* renderer) : Character(renderer, filename) {
+    Character.SetSize(PLAYER_SIZE, PLAYER_SIZE);
     Body = std::make_unique<RigidBody>(Vector2{0, 400}, Character.Size().x, Character.Size().y, false);
+    Character.SetRow(RIGHT_ROW);
+    Character.Set(0);
+    Character.Pause();
 }
 
 Vector2 Player::MovementDirection() {
@@ -56,6 +60,30 @@ Vector2 Player::MovementDirection() {
     if (MoveRight) return {1, 0};
     if (MoveLeft) return {-1, 0};
     return {0, 0};
+}
+
+void Player::UpdateAnimation(const Vector2& moveDirection) {
+    if (moveDirection.x > 0) {
+        facingRight = true;
+        Character.SetRow(RIGHT_ROW);
+        Character.Play();
+        return;
+    }
+
+    if (moveDirection.x < 0) {
+        facingRight = false;
+        Character.SetRow(LEFT_ROW);
+        Character.Play();
+        return;
+    }
+
+    if (facingRight)
+        Character.SetRow(RIGHT_ROW);
+    else
+        Character.SetRow(LEFT_ROW);
+
+    Character.Pause();
+    Character.Set(0);
 }
 
 void Player::ClampSpeed() {
@@ -152,16 +180,19 @@ void Player::Input(SDL_Event event) {
 }
 
 void Player::Move(float delta) {
+    Vector2 moveDirection = MovementDirection();
+    UpdateAnimation(moveDirection);
+
     //Do not slow the player down if they want to go in the same direction
-    if ((Body->Velocity.x > MAX_SPEED && MovementDirection().x > 0) || (Body->Velocity.x < -MAX_SPEED && MovementDirection().x < 0))
+    if ((Body->Velocity.x > MAX_SPEED && moveDirection.x > 0) || (Body->Velocity.x < -MAX_SPEED && moveDirection.x < 0))
         return; //Allow the player to coast on their current speed
 
-    if (!Body->Grounded && MovementDirection() == Vector2(0, 0))
+    if (!Body->Grounded && moveDirection == Vector2(0, 0))
         return; //Don't allow the player to decelerate mid-air
 
     //Move velocity towards where the player wants to go
-    Body->Velocity.x = Vector2(Body->Velocity.x, 0).Lerp(MovementDirection() * MAX_SPEED, delta).x;
-    Body->Velocity.x = Vector2(Body->Velocity.x, 0).MoveTowards(MovementDirection() * MAX_SPEED, delta * ACCELERATION).x;
+    Body->Velocity.x = Vector2(Body->Velocity.x, 0).Lerp(moveDirection * MAX_SPEED, delta).x;
+    Body->Velocity.x = Vector2(Body->Velocity.x, 0).MoveTowards(moveDirection * MAX_SPEED, delta * ACCELERATION).x;
 }
 
 void Player::ResetPushTakeoffGrace() {

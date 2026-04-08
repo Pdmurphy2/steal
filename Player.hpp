@@ -26,6 +26,9 @@ public:
     AnimatedSprite Character;
 
 private:
+    const int RIGHT_ROW = 2;
+    const int LEFT_ROW = 3;
+    const int PLAYER_SIZE = 20;  // 16 is original size
     const float MAX_SPEED = 400.0;
     const float ACCELERATION = 1200.0;
     const float JUMP_FORCE = 300.0;
@@ -34,11 +37,13 @@ private:
     const float MIN_MAGNET_DISTANCE = 96.0;
     const float ROCKET_JUMP_SCALE = 1.5f;
     const float AIR_PUSH_SCALE = 0.4f;
+    bool facingRight = true;
 
     static bool isLineWithinRange(float lineAxisStart, float lineDelta, float obstacleRangeStart, float obstacleRangeEnd,
                                   float& overlapLineStart, float& overlapLineEnd);
     static bool lineHitsObstacle(const Vector2& start, const Vector2& end, const RigidBody& obstacle);
     Vector2 MovementDirection();
+    void UpdateAnimation(const Vector2& moveDirection);
     void ClampSpeed();
     void ResetPushTakeoffGrace();
     Vector2 ApplyMagnetForces(float delta);

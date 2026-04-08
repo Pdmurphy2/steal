@@ -6,19 +6,28 @@
 #include <string>
 
 RigidBody::RigidBody(Vector2 position, float width, float height, bool _static, std::string type /* = "" */, bool blocksMagnetism /* = true */) {
+    bool isMetal = type.find("metal") != std::string::npos; // Check if "metal" appears anywhere in the type string
+
     Width = width;
     Height = height;
     Position = position;
     Static = _static;
-    BlocksMagnetism = blocksMagnetism;
+    this->type = type;
+    if (isMetal)
+        BlocksMagnetism = false;
+    else
+        BlocksMagnetism = blocksMagnetism;
     Physics::GetInstance().AddRigidBody(this);
 
-    // "Metal" objects are objects which can be pushed/pulled by gravity
-    
-    if (type.find("metal") != std::string::npos)  { Physics::GetInstance().AddMetalObject(this);  }
+    // Metal objects can be pushed/pulled by magnatism
+    if (isMetal) { 
+        Physics::GetInstance().AddMetalObject(this);  
+    }
 
-    // "Hazard" objects are objects which kill the player if they touch it
-    if (type.find("hazard") != std::string::npos) { Physics::GetInstance().AddHazardObject(this); }
+    // Check if "hazard" appears anywhere in the type string.
+    if (type.find("hazard") != std::string::npos) { 
+        Physics::GetInstance().AddHazardObject(this); 
+    }
 }
 
 bool RigidBody::operator==(RigidBody& other) {

@@ -1,6 +1,8 @@
 #include "Game.hpp"
 
+#include <filesystem>
 #include <iostream>
+#include <map>
 #include <memory>
 #include <stdexcept>
 #include <SDL2/SDL.h>
@@ -51,6 +53,68 @@ void Game::cleanup() {
     SDL_Quit();
 }
 
+int Game::loadLevelFiles() {
+    const string levelsDirectory = "levels";
+    const string prefix = "level";
+
+    currentLevelIndex = 0;
+    levelFiles.clear();
+
+    try {
+        map<int, string> levels;
+
+        for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(levelsDirectory)) {
+            if (!entry.is_regular_file())
+                continue;
+
+            const std::filesystem::path filePath = entry.path();
+            if (filePath.extension() != ".txt")
+                continue;
+
+            const string fileStem = filePath.stem().string();
+            if (fileStem.size() < prefix.size())
+                continue;
+
+            // The file name must start with "level"
+            const string filePrefix = fileStem.substr(0, prefix.size());
+            if (filePrefix != prefix)
+                continue;
+
+            // Everything after "level" should be a number (ex: '1')
+            const string levelNumberText = fileStem.substr(prefix.size());
+            if (levelNumberText.empty())
+                continue;
+
+            bool isNumber = true;
+            for (char ch : levelNumberText) {
+                if (ch < '0' || ch > '9') {
+                    isNumber = false;
+                    break;
+                }
+            }
+
+            if (!isNumber)
+                continue;
+
+            int levelNumber = stoi(levelNumberText);
+            // Store the file path using the level number as the key
+            levels[levelNumber] = filePath.string();
+        }
+
+        if (levels.empty())
+            return error("No level files named level#.txt were found in the levels folder");
+
+        for (const pair<const int, string>& discoveredLevel : levels) {
+            levelFiles.push_back(discoveredLevel.second);
+        }
+    }
+    catch (const std::filesystem::filesystem_error& e) {
+        return error(e.what());
+    }
+
+    return 0;
+}
+
 int Game::loadLevel(const string& filePath) {
     level.reset(); // Unique ptr reset
 
@@ -62,6 +126,10 @@ int Game::loadLevel(const string& filePath) {
     }
 
     return 0;
+}
+
+int Game::loadCurrentLevel() {
+    return loadLevel(levelFiles[currentLevelIndex]);
 }
 
 void Game::handleEvents() {
@@ -77,6 +145,16 @@ void Game::handleEvents() {
 
 void Game::update() {
     level->update(DELTA_TIME);
+
+    if (!level->isComplete())
+        return;
+
+    currentLevelIndex++;
+    if (currentLevelIndex >= levelFiles.size())
+        currentLevelIndex = 0;
+
+    if (loadCurrentLevel() != 0)
+        running = false;
 }
 
 void Game::draw() {
@@ -92,7 +170,10 @@ int Game::run() {
     if (init() != 0)
         return -1;
 
-    if (loadLevel("levels/level1.txt") != 0)
+    if (loadLevelFiles() != 0)
+        return -1;
+
+    if (loadCurrentLevel() != 0)
         return -1;
 
     running = true;

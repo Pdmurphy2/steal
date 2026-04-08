@@ -17,12 +17,16 @@ void AnimatedSprite::Draw() {
         advanceFrame.Restart();
     }
     src.x = frame * 16;
-    src.y = 3 * 16;
+    src.y = row * 16;
     SDL_RenderCopy(renderer, texture, &src, &dst);
 }
 
 void AnimatedSprite::Set(int _frame) {
     frame = _frame % 4;
+}
+
+void AnimatedSprite::SetRow(int _row) {
+    row = _row;
 }
 
 void AnimatedSprite::Play() {

@@ -14,5 +14,6 @@ public:
     Sprite(SDL_Renderer* _renderer, std::string name);
     void Draw();
     void Move(int x, int y);
+    void SetSize(int width, int height);
     Vector2 Size();
 };

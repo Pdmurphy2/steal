@@ -101,7 +101,9 @@ void Camera::update(float targetX, float targetVx, float dt) {
     float speedScale = movementSpeedScale(targetVx); // 0-1 scale
     float desiredOffset = updateDesiredOffset(currentMoveDirection, speedScale, dt);
     bool recentering = (desiredOffset == 0.0);
-    float speed = recentering ? recenterSmooth : lookAheadSmooth;
+    float speed = lookAheadSmooth;
+    if (recentering)
+        speed = recenterSmooth;
     bool reversingLook = (lookAhead * desiredOffset < 0.0);
     
     // Slow down reversal flips
@@ -136,7 +138,10 @@ int Camera::movementDir(float playerVelocityX) {
 
     if (moveDir == DIRECTION_STOPPED) {
         if (absVelocityX >= startThreshold) {
-            moveDir = (playerVelocityX >= 0.0) ? DIRECTION_RIGHT : DIRECTION_LEFT;
+            if (playerVelocityX >= 0.0)
+                moveDir = DIRECTION_RIGHT;
+            else
+                moveDir = DIRECTION_LEFT;
         }
         return moveDir;
     }

@@ -11,6 +11,7 @@ class AnimatedSprite : public Sprite {
 protected:
     std::string textures;
     int frame = 0;
+    int row = 0;
     bool animated = false;
     int framerate = 12;
     Timer advanceFrame;
@@ -21,4 +22,5 @@ public:
     void Play();
     void Pause();
     void Set(int _frame);
+    void SetRow(int _row);
 };

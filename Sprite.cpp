@@ -27,6 +27,11 @@ void Sprite::Move(int x, int y) {
     dst.y = y;
 }
 
+void Sprite::SetSize(int width, int height) {
+    dst.w = width;
+    dst.h = height;
+}
+
 Vector2 Sprite::Size() {
-    return Vector2(src.w, src.h);
+    return Vector2(dst.w, dst.h);
 }
