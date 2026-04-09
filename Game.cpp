@@ -6,6 +6,7 @@
 #include <memory>
 #include <stdexcept>
 #include <SDL2/SDL.h>
+#include <SDL2/SDL_mixer.h>
 #include "Global.h"
 #include "Level.hpp"
 
@@ -23,7 +24,7 @@ int Game::error(const string& s) {
 }
 
 int Game::init() {
-    if (SDL_Init(SDL_INIT_VIDEO) < 0)
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0)
         return error("SDL could not initialize");
 
     window = SDL_CreateWindow("STEAL!", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, SCREEN_W, SCREEN_H, SDL_WINDOW_SHOWN);
@@ -34,11 +35,37 @@ int Game::init() {
     if (renderer == NULL)
         return error("Renderer could not be created");
 
+    if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
+        cerr << "SDL_mixer could not initialized. SDL_mixer Error: " << Mix_GetError() << endl;
+        return -1;
+    }
+
+    backgroundMusic = Mix_LoadMUS("resources/audio/BackgroundMusic.ogg");
+    if (backgroundMusic == nullptr) {
+        cerr << "Background music canoot be loaded. SDL_mixer Error: " << Mix_GetError() << endl;
+        return -1;
+    }
+
+    if (Mix_PlayMusic(backgroundMusic, -1) < 0) {
+        cerr << "Background music wouldn't play. SDL_mixer Error: " << Mix_GetError() << endl;
+        return -1;
+    }
+
+    Mix_VolumeMusic(BACKGROUND_MUSIC_VOLUME);
+
     return 0;
 }
 
 void Game::cleanup() {
     level.reset();  // Unique ptr reset
+
+    if (backgroundMusic != nullptr) {
+        Mix_HaltMusic();
+        Mix_FreeMusic(backgroundMusic);
+        backgroundMusic = nullptr;
+    }
+
+    Mix_CloseAudio();
 
     if (renderer != nullptr) {
         SDL_DestroyRenderer(renderer);

@@ -8,6 +8,7 @@
 #include <SDL2/SDL.h>
 #include <algorithm>
 #include <cmath>
+#include <SDL2/SDL_mixer.h>
 #include <string>
 
 bool Player::isLineWithinRange(float lineAxisStart, float lineDelta, float obstacleRangeStart, float obstacleRangeEnd,
@@ -45,12 +46,79 @@ bool Player::lineHitsObstacle(const Vector2& start, const Vector2& end, const Ri
     return true;
 }
 
+void Player::loadSounds() {
+    pullSound = Mix_LoadWAV("resources/audio/magnetPull_final.wav");
+    pushSound = Mix_LoadWAV("resources/audio/magnet repel_final.wav");
+    jumpSound = Mix_LoadWAV("resources/audio/jump.wav");
+}
+
+void Player::unloadSounds() {
+    if (pullSound != nullptr) {
+        Mix_FreeChunk(pullSound);
+        pullSound = nullptr;
+    }
+
+    if (pushSound != nullptr) {
+        Mix_FreeChunk(pushSound);
+        pushSound = nullptr;
+    }
+
+    if (jumpSound != nullptr) {
+        Mix_FreeChunk(jumpSound);
+        jumpSound = nullptr;
+    }
+}
+
+void Player::playPullSound() {
+    if (pullSound == nullptr || pullChannel != -1)
+        return;
+
+    pullChannel = Mix_PlayChannel(-1, pullSound, -1);
+}
+
+void Player::playPushSound() {
+    if (pushSound == nullptr || pushChannel != -1)
+        return;
+
+    pushChannel = Mix_PlayChannel(-1, pushSound, -1);
+}
+
+void Player::playJumpSound() {
+    if (jumpSound == nullptr)
+        return;
+
+    Mix_PlayChannel(-1, jumpSound, 0);
+}
+
+void Player::stopPullSound() {
+    if (pullChannel == -1)
+        return;
+
+    Mix_HaltChannel(pullChannel);
+    pullChannel = -1;
+}
+
+void Player::stopPushSound() {
+    if (pushChannel == -1)
+        return;
+
+    Mix_HaltChannel(pushChannel);
+    pushChannel = -1;
+}
+
 Player::Player(std::string filename, SDL_Renderer* renderer) : Character(renderer, filename) {
+    loadSounds();
     Character.SetSize(PLAYER_SIZE, PLAYER_SIZE);
     Body = std::make_unique<RigidBody>(Vector2{0, 400}, Character.Size().x, Character.Size().y, false);
     Character.SetRow(RIGHT_ROW);
     Character.Set(0);
     Character.Pause();
+}
+
+Player::~Player() {
+    stopPullSound();
+    stopPushSound();
+    unloadSounds();
 }
 
 Vector2 Player::MovementDirection() {
@@ -148,34 +216,44 @@ bool Player::isPreviewingPull() const {
 
 void Player::Input(SDL_Event event) {
     SDL_Keycode key = event.key.keysym.sym;
+
     if (event.type == SDL_KEYDOWN && event.key.repeat == 0) {
         if (key == SDLK_a || key == SDLK_LEFT)
             MoveLeft = true;
         else if (key == SDLK_d || key == SDLK_RIGHT)
             MoveRight = true;
-        else if (key == SDLK_LSHIFT || key == SDLK_j)
+        else if (key == SDLK_LSHIFT || key == SDLK_j) {
             MetalPush = true;
-        else if (key == SDLK_LCTRL || key == SDLK_k)
+            playPushSound();
+        } else if (key == SDLK_LCTRL || key == SDLK_k) {
             MetalPull = true;
-        else if (key == SDLK_u)
+            playPullSound();
+        } else if (key == SDLK_u) {
             PreviewPush = true;
-        else if (key == SDLK_i)
+        } else if (key == SDLK_i) {
             PreviewPull = true;
-        else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE)
+        } else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE) {
             Jump();
-    } else if (event.type == SDL_KEYUP) {
+        }
+        return;
+    }
+
+    if (event.type == SDL_KEYUP) {
         if (key == SDLK_a || key == SDLK_LEFT)
             MoveLeft = false;
         else if (key == SDLK_d || key == SDLK_RIGHT)
             MoveRight = false;
-        else if (key == SDLK_LSHIFT || key == SDLK_j)
+        else if (key == SDLK_LSHIFT || key == SDLK_j) {
             MetalPush = false;
-        else if (key == SDLK_LCTRL || key == SDLK_k)
+            stopPushSound();
+        } else if (key == SDLK_LCTRL || key == SDLK_k) {
             MetalPull = false;
-        else if (key == SDLK_u)
+            stopPullSound();
+        } else if (key == SDLK_u) {
             PreviewPush = false;
-        else if (key == SDLK_i)
+        } else if (key == SDLK_i) {
             PreviewPull = false;
+        }
     }
 }
 
@@ -247,14 +325,16 @@ void Player::HandleBufferedJump() {
     if (!(Jumping.isActive() && Grounded.isActive()))
         return;
 
+    playJumpSound();
+
     Grounded.Set(false);
     Body->Grounded = false;
     Jumping.Set(false);
-
     Body->Velocity += Vector2(0, -1) * JUMP_FORCE;
 
-    // If the current floor can move, push it back when the player jumps off it
-    if (Body->Floor != nullptr && !Body->Floor->Static) Body->Floor->AddForce(Vector2(0, 1) * JUMP_FORCE);
+    // If the current floor can move, push it back when the player jumps
+    if (Body->Floor != nullptr && !Body->Floor->Static)
+        Body->Floor->AddForce(Vector2(0, 1) * JUMP_FORCE);
 }
 
 void Player::Update(float delta) {
