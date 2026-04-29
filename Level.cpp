@@ -138,6 +138,7 @@ void Level::loadFromFile(const string& filePath) {
 
     // Clear everything before loading new level
     Physics::GetInstance().Clear();
+    levelFailed = false;
     player.reset();
     rigidBodies.clear();
     collectibles.clear();
@@ -300,6 +301,11 @@ void Level::handleEvent(const SDL_Event& event) {
     player->Input(event);
 }
 
+void Level::clearPlayerInput() {
+    if (player != nullptr)
+        player->clearInputState();
+}
+
 float Level::playerCenterX() const {
     return player->Body->Position.x + (player->Body->Width * 0.5f);
 }
@@ -338,15 +344,10 @@ bool Level::isPlayerOutsideLevelBounds() const {
     return false;
 }
 
-void Level::respawnPlayer() {
-    player->Body->Position = {(float)playerSpawnPosition.x, (float)playerSpawnPosition.y};
-    player->Body->Velocity = {0, 0};
-    player->Body->Grounded = false;
-    player->Body->Floor = nullptr;
-    cam.snapTo(playerCenterX());
-}
-
 void Level::update(float delta) {
+    if (levelFailed)
+        return;
+
     Physics::GetInstance().Update(delta);
     player->Update(delta);
 
@@ -355,7 +356,8 @@ void Level::update(float delta) {
     }
 
     if (isTouchingHazard() || isPlayerOutsideLevelBounds()) {
-        respawnPlayer();
+        levelFailed = true;
+        return;
     }
 
     cam.update(playerCenterX(), player->Body->Velocity.x, delta);
@@ -371,6 +373,10 @@ bool Level::isComplete() const {
     }
 
     return true;
+}
+
+bool Level::hasFailed() const {
+    return levelFailed;
 }
 
 void Level::drawBlocks() {

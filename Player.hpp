@@ -42,6 +42,7 @@ public:
     void Move(float delta);
     void Update(float delta);
     void Draw(Camera* cam);
+    void clearInputState();
     void Jump();
 
 private:
