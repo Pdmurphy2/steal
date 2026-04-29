@@ -227,7 +227,7 @@ void MenuRenderer::drawMainMenu(SDL_Renderer* renderer) const {
     };
     drawCenteredSegments(renderer, quitPrompt, sizeof(quitPrompt) / sizeof(quitPrompt[0]), centerX, panelY + 92, 3);
 
-    drawControlsHeader(renderer, centerX, panelY + 134);
+    drawControlsHeader(renderer, centerX, panelY + 128);
 
     int controlsY = panelY + 164;
     controlsY = drawControlSection(renderer, "MOVEMENT", movementControls, movementRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 16, 6);
@@ -279,7 +279,7 @@ void MenuRenderer::drawPauseMenu(SDL_Renderer* renderer) const {
     };
     drawCenteredSegments(renderer, restartPrompt, sizeof(restartPrompt) / sizeof(restartPrompt[0]), centerX, panelY + 92, 3);
 
-    drawControlsHeader(renderer, centerX, panelY + 142);
+    drawControlsHeader(renderer, centerX, panelY + 128);
 
     int controlsY = panelY + 162;
     controlsY = drawControlSection(renderer, "MOVEMENT", movementControls, movementRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 15, 6);
