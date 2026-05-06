@@ -5,14 +5,15 @@
 #include "Camera.hpp"
 #include "Sprite.hpp"
 #include "AnimatedSprite.hpp"
+#include "Sound.hpp"
 #include <SDL2/SDL.h>
 #include <algorithm>
 #include <cmath>
-#include <SDL2/SDL_mixer.h>
 #include <string>
 
 bool Player::isLineWithinRange(float lineAxisStart, float lineDelta, float obstacleRangeStart, float obstacleRangeEnd,
-                               float& overlapLineStart, float& overlapLineEnd) {
+                               float &overlapLineStart, float &overlapLineEnd)
+{
     // If line barely moves then check if it's already in range
     const float EPSILON = 0.00001f;
     if (std::abs(lineDelta) <= EPSILON)
@@ -32,7 +33,8 @@ bool Player::isLineWithinRange(float lineAxisStart, float lineDelta, float obsta
     return overlapLineEnd >= overlapLineStart;
 }
 
-bool Player::lineHitsObstacle(const Vector2& start, const Vector2& end, const RigidBody& obstacle) {
+bool Player::lineHitsObstacle(const Vector2 &start, const Vector2 &end, const RigidBody &obstacle)
+{
     Vector2 lineDelta = end - start;
     float overlapStartLinePosition = 0.0f;
     float overlapEndLinePosition = 1.0f;
@@ -46,68 +48,8 @@ bool Player::lineHitsObstacle(const Vector2& start, const Vector2& end, const Ri
     return true;
 }
 
-void Player::loadSounds() {
-    pullSound = Mix_LoadWAV("resources/audio/magnetPull_final.wav");
-    pushSound = Mix_LoadWAV("resources/audio/magnet repel_final.wav");
-    jumpSound = Mix_LoadWAV("resources/audio/jump.wav");
-}
-
-void Player::unloadSounds() {
-    if (pullSound != nullptr) {
-        Mix_FreeChunk(pullSound);
-        pullSound = nullptr;
-    }
-
-    if (pushSound != nullptr) {
-        Mix_FreeChunk(pushSound);
-        pushSound = nullptr;
-    }
-
-    if (jumpSound != nullptr) {
-        Mix_FreeChunk(jumpSound);
-        jumpSound = nullptr;
-    }
-}
-
-void Player::playPullSound() {
-    if (pullSound == nullptr || pullChannel != -1)
-        return;
-
-    pullChannel = Mix_PlayChannel(-1, pullSound, -1);
-}
-
-void Player::playPushSound() {
-    if (pushSound == nullptr || pushChannel != -1)
-        return;
-
-    pushChannel = Mix_PlayChannel(-1, pushSound, -1);
-}
-
-void Player::playJumpSound() {
-    if (jumpSound == nullptr)
-        return;
-
-    Mix_PlayChannel(-1, jumpSound, 0);
-}
-
-void Player::stopPullSound() {
-    if (pullChannel == -1)
-        return;
-
-    Mix_HaltChannel(pullChannel);
-    pullChannel = -1;
-}
-
-void Player::stopPushSound() {
-    if (pushChannel == -1)
-        return;
-
-    Mix_HaltChannel(pushChannel);
-    pushChannel = -1;
-}
-
-Player::Player(std::string filename, SDL_Renderer* renderer) : Character(renderer, filename) {
-    loadSounds();
+Player::Player(std::string filename, SDL_Renderer *renderer) : Character(renderer, filename)
+{
     Character.SetSize(PLAYER_SIZE, PLAYER_SIZE);
     Body = std::make_unique<RigidBody>(Vector2{0, 400}, Character.Size().x, Character.Size().y, false);
     Character.SetRow(RIGHT_ROW);
@@ -115,30 +57,35 @@ Player::Player(std::string filename, SDL_Renderer* renderer) : Character(rendere
     Character.Pause();
 }
 
-Player::~Player() {
-    stopPullSound();
-    stopPushSound();
-    unloadSounds();
+Player::~Player()
+{
+
 }
 
-Vector2 Player::MovementDirection() {
-    //If SOCD or no input: don't move
-    if (MoveRight == MoveLeft) 
+Vector2 Player::MovementDirection()
+{
+    // If SOCD or no input: don't move
+    if (MoveRight == MoveLeft)
         return {0, 0};
-    if (MoveRight) return {1, 0};
-    if (MoveLeft) return {-1, 0};
+    if (MoveRight)
+        return {1, 0};
+    if (MoveLeft)
+        return {-1, 0};
     return {0, 0};
 }
 
-void Player::UpdateAnimation(const Vector2& moveDirection) {
-    if (moveDirection.x > 0) {
+void Player::UpdateAnimation(const Vector2 &moveDirection)
+{
+    if (moveDirection.x > 0)
+    {
         facingRight = true;
         Character.SetRow(RIGHT_ROW);
         Character.Play();
         return;
     }
 
-    if (moveDirection.x < 0) {
+    if (moveDirection.x < 0)
+    {
         facingRight = false;
         Character.SetRow(LEFT_ROW);
         Character.Play();
@@ -154,17 +101,27 @@ void Player::UpdateAnimation(const Vector2& moveDirection) {
     Character.Set(0);
 }
 
-void Player::ClampSpeed() {
-    if (Body->Velocity.x > MAX_SPEED) Body->Velocity.x = MAX_SPEED;
-    if (Body->Velocity.x < -MAX_SPEED) Body->Velocity.x = -MAX_SPEED;
+void Player::ClampSpeed()
+{
+    if (Body->Velocity.x > MAX_SPEED)
+        Body->Velocity.x = MAX_SPEED;
+    if (Body->Velocity.x < -MAX_SPEED)
+        Body->Velocity.x = -MAX_SPEED;
 }
 
-float Player::getMaxSpeed() const {return MAX_SPEED;} // Get max speed for camera
+float Player::getMaxSpeed() const
+{
+    return MAX_SPEED;
+} // Get max speed for camera
 
-float Player::getMagnetRadius() const {return MAGNET_RADIUS;}
+float Player::getMagnetRadius() const
+{
+    return MAGNET_RADIUS;
+}
 
 // Magnet force gets weaker the farther away from player
-float Player::getMagnetInfluenceScale(float distance) const {
+float Player::getMagnetInfluenceScale(float distance) const
+{
     if (distance <= 0.0f)
         return 1.0f;
     if (distance >= MAGNET_RADIUS)
@@ -176,7 +133,8 @@ float Player::getMagnetInfluenceScale(float distance) const {
     return 1.0f - falloff;
 }
 
-bool Player::isValidMagnetTarget(const RigidBody* target) const {
+bool Player::isValidMagnetTarget(const RigidBody *target) const
+{
     if (Body == nullptr || target == nullptr || target == Body.get())
         return false;
 
@@ -186,7 +144,8 @@ bool Player::isValidMagnetTarget(const RigidBody* target) const {
         return false;
 
     // Obstacle bodies between the player and the target stops the magnet effect
-    for (RigidBody* obstacle : Physics::GetInstance().Objects) {
+    for (RigidBody *obstacle : Physics::GetInstance().Objects)
+    {
         if (obstacle == nullptr || obstacle == Body.get() || obstacle == target)
             continue;
         if (!obstacle->BlocksMagnetism)
@@ -198,95 +157,124 @@ bool Player::isValidMagnetTarget(const RigidBody* target) const {
     return true;
 }
 
-bool Player::isPushingMetal() const {
+bool Player::isPushingMetal() const
+{
     return MetalPush && !MetalPull;
 }
 
-bool Player::isPullingMetal() const {
+bool Player::isPullingMetal() const
+{
     return MetalPull && !MetalPush;
 }
 
-bool Player::isPreviewingPush() const {
+bool Player::isPreviewingPush() const
+{
     return !isPushingMetal() && !isPullingMetal() && PreviewPush && !PreviewPull;
 }
 
-bool Player::isPreviewingPull() const {
+bool Player::isPreviewingPull() const
+{
     return !isPushingMetal() && !isPullingMetal() && PreviewPull && !PreviewPush;
 }
 
-void Player::Input(SDL_Event event) {
+void Player::Input(SDL_Event event)
+{
     SDL_Keycode key = event.key.keysym.sym;
 
-    if (event.type == SDL_KEYDOWN && event.key.repeat == 0) {
+    if (event.type == SDL_KEYDOWN && event.key.repeat == 0)
+    {
         if (key == SDLK_a || key == SDLK_LEFT)
             MoveLeft = true;
         else if (key == SDLK_d || key == SDLK_RIGHT)
             MoveRight = true;
-        else if (key == SDLK_LSHIFT || key == SDLK_j) {
+        else if (key == SDLK_LSHIFT || key == SDLK_j)
+        {
             MetalPush = true;
-            playPushSound();
-        } else if (key == SDLK_LCTRL || key == SDLK_k) {
+            Player.playPushSound();
+        }
+        else if (key == SDLK_LCTRL || key == SDLK_k)
+        {
             MetalPull = true;
-            playPullSound();
-        } else if (key == SDLK_u) {
+            Player.playPullSound();
+        }
+        else if (key == SDLK_u)
+        {
             PreviewPush = true;
-        } else if (key == SDLK_i) {
+        }
+        else if (key == SDLK_i)
+        {
             PreviewPull = true;
-        } else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE) {
+        }
+        else if (key == SDLK_w || key == SDLK_UP || key == SDLK_SPACE)
+        {
             Jump();
         }
         return;
     }
 
-    if (event.type == SDL_KEYUP) {
+    if (event.type == SDL_KEYUP)
+    {
         if (key == SDLK_a || key == SDLK_LEFT)
             MoveLeft = false;
         else if (key == SDLK_d || key == SDLK_RIGHT)
             MoveRight = false;
-        else if (key == SDLK_LSHIFT || key == SDLK_j) {
+        else if (key == SDLK_LSHIFT || key == SDLK_j)
+        {
             MetalPush = false;
-            stopPushSound();
-        } else if (key == SDLK_LCTRL || key == SDLK_k) {
+            Player.stopPushSound();
+        }
+        else if (key == SDLK_LCTRL || key == SDLK_k)
+        {
             MetalPull = false;
-            stopPullSound();
-        } else if (key == SDLK_u) {
+            Player.stopPullSound();
+        }
+        else if (key == SDLK_u)
+        {
             PreviewPush = false;
-        } else if (key == SDLK_i) {
+        }
+        else if (key == SDLK_i)
+        {
             PreviewPull = false;
         }
     }
 }
 
-void Player::Move(float delta) {
+void Player::Move(float delta)
+{
     Vector2 moveDirection = MovementDirection();
     UpdateAnimation(moveDirection);
 
-    //Do not slow the player down if they want to go in the same direction
+    // Do not slow the player down if they want to go in the same direction
     if ((Body->Velocity.x > MAX_SPEED && moveDirection.x > 0) || (Body->Velocity.x < -MAX_SPEED && moveDirection.x < 0))
-        return; //Allow the player to coast on their current speed
+        return; // Allow the player to coast on their current speed
 
     if (!Body->Grounded && moveDirection == Vector2(0, 0))
-        return; //Don't allow the player to decelerate mid-air
+        return; // Don't allow the player to decelerate mid-air
 
-    //Move velocity towards where the player wants to go
+    // Move velocity towards where the player wants to go
     Body->Velocity.x = Vector2(Body->Velocity.x, 0).Lerp(moveDirection * MAX_SPEED, delta).x;
     Body->Velocity.x = Vector2(Body->Velocity.x, 0).MoveTowards(moveDirection * MAX_SPEED, delta * ACCELERATION).x;
 }
 
-void Player::ResetPushTakeoffGrace() {
+void Player::ResetPushTakeoffGrace()
+{
     if (Body->Grounded)
         PushTakeoffGrace.Set(true);
 }
 
-Vector2 Player::ApplyMagnetForces(float delta) {
+Vector2 Player::ApplyMagnetForces(float delta)
+{
 
     float polarity = 1.0f; // Push
-    if (isPullingMetal()) polarity = -1.0f; // Pull flips direction
+    if (isPullingMetal())
+        polarity = -1.0f; // Pull flips direction
 
     Vector2 totalMagnetForce = {0, 0};
 
-    for (RigidBody* metalObject : Physics::GetInstance().MetalObjects) {
-        if (!isValidMagnetTarget(metalObject)) continue;
+    for (RigidBody *metalObject : Physics::GetInstance().MetalObjects)
+    {
+        if (!isValidMagnetTarget(metalObject))
+            continue;
 
         float distance = Body->Center().DistanceTo(metalObject->Center());
         float influenceScale = getMagnetInfluenceScale(distance);
@@ -300,10 +288,12 @@ Vector2 Player::ApplyMagnetForces(float delta) {
     return totalMagnetForce;
 }
 
-void Player::ApplyPushRecoil(const Vector2& totalMagnetForce) {
+void Player::ApplyPushRecoil(const Vector2 &totalMagnetForce)
+{
     Vector2 playerRecoilForce = -totalMagnetForce;
 
-    if (isPushingMetal()) {
+    if (isPushingMetal())
+    {
         // Push gives player strong recoil bounce when jumping & pushing, then transistion to air push scale
         bool rocketJumpWindow = (Jumping.isActive() && Grounded.isActive()) || (!Body->Grounded && PushTakeoffGrace.isActive());
 
@@ -316,12 +306,14 @@ void Player::ApplyPushRecoil(const Vector2& totalMagnetForce) {
     Body->AddForce(playerRecoilForce);
 }
 
-void Player::ResetGroundedBuffer() {
+void Player::ResetGroundedBuffer()
+{
     if (Body->Grounded)
         Grounded.Set(true);
 }
 
-void Player::HandleBufferedJump() {
+void Player::HandleBufferedJump()
+{
     if (!(Jumping.isActive() && Grounded.isActive()))
         return;
 
@@ -337,12 +329,14 @@ void Player::HandleBufferedJump() {
         Body->Floor->AddForce(Vector2(0, 1) * JUMP_FORCE);
 }
 
-void Player::Update(float delta) {
+void Player::Update(float delta)
+{
     Move(delta);
     ResetPushTakeoffGrace();
 
-    //If pull or push but not both
-    if (isPullingMetal() || isPushingMetal()) {
+    // If pull or push but not both
+    if (isPullingMetal() || isPushingMetal())
+    {
         Vector2 totalMagnetForce = ApplyMagnetForces(delta);
         ApplyPushRecoil(totalMagnetForce);
     }
@@ -351,12 +345,14 @@ void Player::Update(float delta) {
     HandleBufferedJump();
 }
 
-void Player::Draw(Camera* cam) {
+void Player::Draw(Camera *cam)
+{
     Character.Move(cam->worldToScreenX(Body->Position.x), (int)Body->Position.y);
     Character.Draw();
 }
 
-void Player::Jump() {
-    //Start the jump buffer
+void Player::Jump()
+{
+    // Start the jump buffer
     Jumping.Set(true);
 }

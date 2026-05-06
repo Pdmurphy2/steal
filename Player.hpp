@@ -5,6 +5,7 @@
 #include "Sprite.hpp"
 #include "AnimatedSprite.hpp"
 #include "Camera.hpp"
+#include "Sound.hpp"
 #include <SDL2/SDL.h>
 #include <memory>
 #include <string>
@@ -26,6 +27,7 @@ public:
     Buffer PushTakeoffGrace = Buffer(7);
     std::unique_ptr<RigidBody> Body;
     AnimatedSprite Character;
+    Player Player;
 
 public:
     Player(std::string filename, SDL_Renderer* renderer);
@@ -57,22 +59,11 @@ private:
     const float ROCKET_JUMP_SCALE = 1.5f;
     const float AIR_PUSH_SCALE = 0.4f;
     bool facingRight = true;
-    Mix_Chunk* pullSound = nullptr;
-    Mix_Chunk* pushSound = nullptr;
-    Mix_Chunk* jumpSound = nullptr;
-    int pullChannel = -1;
-    int pushChannel = -1;
+
 
     static bool isLineWithinRange(float lineAxisStart, float lineDelta, float obstacleRangeStart, float obstacleRangeEnd,
                                   float& overlapLineStart, float& overlapLineEnd);
     static bool lineHitsObstacle(const Vector2& start, const Vector2& end, const RigidBody& obstacle);
-    void loadSounds();
-    void unloadSounds();
-    void playPullSound();
-    void playPushSound();
-    void playJumpSound();
-    void stopPullSound();
-    void stopPushSound();
     Vector2 MovementDirection();
     void UpdateAnimation(const Vector2& moveDirection);
     void ClampSpeed();
