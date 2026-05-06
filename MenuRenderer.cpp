@@ -2,17 +2,18 @@
 
 #include "Global.h"
 
-const SDL_Color PANEL_FILL = {0x14, 0x10, 0x10, 230};
+const SDL_Color PANEL_FILL = {DARK_MAROON, 230};
 const SDL_Color PANEL_BORDER = {WHITE, 255};
 const SDL_Color TEXT_COLOR = {WHITE, 255};
 const SDL_Color ACCENT_COLOR = {RED, 255};
-const SDL_Color SECONDARY_TEXT_COLOR = {0xD8, 0xC8, 0xC3, 255};
-const SDL_Color DIM_COLOR = {0x08, 0x05, 0x05, 170};
-const SDL_Color GRID_COLOR = {0x2A, 0x16, 0x12, 80};
-const SDL_Color CORNER_COLOR = {0x8E, 0x39, 0x22, 180};
-const SDL_Color PROMPT_PULSE_COLOR = {0xFF, 0x88, 0x61, 255};
+const SDL_Color SECONDARY_TEXT_COLOR = {WARM_WHITE, 255};
+const SDL_Color DIM_COLOR = {NEAR_BLACK, 170};
+const SDL_Color GRID_COLOR = {DEEP_BRICK, 80};
+const SDL_Color CORNER_COLOR = {RUST, 180};
+const SDL_Color PROMPT_PULSE_COLOR = {SALMON, 255};
 
-const MenuRenderer::MenuRow* MenuRenderer::movementRows(std::size_t& rowCount) {
+// Returns movement control rows
+const MenuRenderer::MenuRow* MenuRenderer::getMovementRows(std::size_t& rowCount) {
     static const MenuRow rows[] = {
         {"A | LEFT", "MOVE LEFT"},
         {"D | RIGHT", "MOVE RIGHT"},
@@ -24,7 +25,8 @@ const MenuRenderer::MenuRow* MenuRenderer::movementRows(std::size_t& rowCount) {
     return rows;
 }
 
-const MenuRenderer::MenuRow* MenuRenderer::magnetRows(std::size_t& rowCount) {
+// Returns magnet control rows
+const MenuRenderer::MenuRow* MenuRenderer::getMagnetRows(std::size_t& rowCount) {
     static const MenuRow rows[] = {
         {"SHIFT | J", "PUSH"},
         {"CTRL | K", "PULL"},
@@ -36,7 +38,8 @@ const MenuRenderer::MenuRow* MenuRenderer::magnetRows(std::size_t& rowCount) {
     return rows;
 }
 
-const MenuRenderer::MenuRow* MenuRenderer::menuSystemRows(std::size_t& rowCount) {
+// Returns main menu system control rows
+const MenuRenderer::MenuRow* MenuRenderer::getMainMenuSystemRows(std::size_t& rowCount) {
     static const MenuRow rows[] = {
         {"ENTER", "START"},
         {"ESC", "QUIT"}
@@ -46,7 +49,8 @@ const MenuRenderer::MenuRow* MenuRenderer::menuSystemRows(std::size_t& rowCount)
     return rows;
 }
 
-const MenuRenderer::MenuRow* MenuRenderer::pauseSystemRows(std::size_t& rowCount) {
+// Returns pause menu system control rows
+const MenuRenderer::MenuRow* MenuRenderer::getPauseMenuSystemRows(std::size_t& rowCount) {
     static const MenuRow rows[] = {
         {"P / ESC", "RESUME"},
         {"R", "RESTART LEVEL"}
@@ -56,7 +60,8 @@ const MenuRenderer::MenuRow* MenuRenderer::pauseSystemRows(std::size_t& rowCount
     return rows;
 }
 
-int MenuRenderer::segmentLineWidth(const ColoredTextSegment* segments, std::size_t segmentCount, int scale) const {
+// Measures the total width of a line with multiple text segments
+int MenuRenderer::measureSegmentedTextWidth(const ColoredTextSegment* segments, std::size_t segmentCount, int scale) const {
     int width = 0;
 
     for (std::size_t index = 0; index < segmentCount; ++index) {
@@ -69,8 +74,9 @@ int MenuRenderer::segmentLineWidth(const ColoredTextSegment* segments, std::size
     return width;
 }
 
-void MenuRenderer::drawCenteredSegments(SDL_Renderer* renderer, const ColoredTextSegment* segments, std::size_t segmentCount, int centerX, int y, int scale) const {
-    int drawX = centerX - (segmentLineWidth(segments, segmentCount, scale) / 2);
+// Draws centered segmented line
+void MenuRenderer::drawCenteredSegmentedText(SDL_Renderer* renderer, const ColoredTextSegment* segments, std::size_t segmentCount, int centerX, int y, int scale) const {
+    int drawX = centerX - (measureSegmentedTextWidth(segments, segmentCount, scale) / 2);
 
     for (std::size_t index = 0; index < segmentCount; ++index) {
         const ColoredTextSegment& segment = segments[index];
@@ -82,7 +88,8 @@ void MenuRenderer::drawCenteredSegments(SDL_Renderer* renderer, const ColoredTex
     }
 }
 
-int MenuRenderer::maxControlLabelWidth(const MenuRow* rows, std::size_t rowCount, int scale) const {
+// Finds the widest left column label so all labels line up
+int MenuRenderer::measureWidestControlLabel(const MenuRow* rows, std::size_t rowCount, int scale) const {
     int widest = 0;
 
     for (std::size_t index = 0; index < rowCount; ++index) {
@@ -94,16 +101,17 @@ int MenuRenderer::maxControlLabelWidth(const MenuRow* rows, std::size_t rowCount
     return widest;
 }
 
-SDL_Color MenuRenderer::promptPulseColor() const {
-    if ((SDL_GetTicks() / 350) % 2 == 0)  // Pulse every 350ms
+// Alternates the Enter prompt color to create a blink effect
+SDL_Color MenuRenderer::getPromptPulseColor() const {
+    if ((SDL_GetTicks() / 350) % 2 == 0)
         return ACCENT_COLOR;
     return PROMPT_PULSE_COLOR;
 }
 
-void MenuRenderer::drawPanelBackdrop(SDL_Renderer* renderer, int panelX, int panelY, int panelWidth, int panelHeight) const {
+// Adds scanline texture and corner marks inside the menu panel
+void MenuRenderer::drawPanelDecorations(SDL_Renderer* renderer, int panelX, int panelY, int panelWidth, int panelHeight) const {
     SDL_SetRenderDrawColor(renderer, GRID_COLOR.r, GRID_COLOR.g, GRID_COLOR.b, GRID_COLOR.a);
 
-    // Draw subtle line background for menu
     for (int y = panelY + 18; y < panelY + panelHeight - 18; y += 24) {
         SDL_RenderDrawLine(renderer, panelX + 18, y, panelX + panelWidth - 18, y);
     }
@@ -116,7 +124,6 @@ void MenuRenderer::drawPanelBackdrop(SDL_Renderer* renderer, int panelX, int pan
     const int top = panelY + inset;
     const int bottom = panelY + panelHeight - inset;
 
-    // Draw corner marks
     SDL_RenderDrawLine(renderer, left, top, left + lineLength, top);
     SDL_RenderDrawLine(renderer, left, top, left, top + lineLength);
     SDL_RenderDrawLine(renderer, right, top, right - lineLength, top);
@@ -127,7 +134,8 @@ void MenuRenderer::drawPanelBackdrop(SDL_Renderer* renderer, int panelX, int pan
     SDL_RenderDrawLine(renderer, right, bottom, right, bottom - lineLength);
 }
 
-void MenuRenderer::drawOverlayFrame(SDL_Renderer* renderer, int panelX, int panelY, int panelWidth, int panelHeight) const {
+// Draws the dark overlay, filled panel, and double border
+void MenuRenderer::drawMenuPanel(SDL_Renderer* renderer, int panelX, int panelY, int panelWidth, int panelHeight) const {
     SDL_Rect dimRect = {0, 0, SCREEN_W, SCREEN_H};
     SDL_SetRenderDrawColor(renderer, DIM_COLOR.r, DIM_COLOR.g, DIM_COLOR.b, DIM_COLOR.a);
     SDL_RenderFillRect(renderer, &dimRect);
@@ -135,7 +143,7 @@ void MenuRenderer::drawOverlayFrame(SDL_Renderer* renderer, int panelX, int pane
     SDL_Rect panelRect = {panelX, panelY, panelWidth, panelHeight};
     SDL_SetRenderDrawColor(renderer, PANEL_FILL.r, PANEL_FILL.g, PANEL_FILL.b, PANEL_FILL.a);
     SDL_RenderFillRect(renderer, &panelRect);
-    drawPanelBackdrop(renderer, panelX, panelY, panelWidth, panelHeight);
+    drawPanelDecorations(renderer, panelX, panelY, panelWidth, panelHeight);
 
     SDL_SetRenderDrawColor(renderer, PANEL_BORDER.r, PANEL_BORDER.g, PANEL_BORDER.b, PANEL_BORDER.a);
     SDL_RenderDrawRect(renderer, &panelRect);
@@ -145,7 +153,8 @@ void MenuRenderer::drawOverlayFrame(SDL_Renderer* renderer, int panelX, int pane
     SDL_RenderDrawRect(renderer, &innerBorder);
 }
 
-void MenuRenderer::drawSectionRule(SDL_Renderer* renderer, int leftX, int rightX, int y, const char* title, int scale) const {
+// Draws a control group header with a horizontal divider
+void MenuRenderer::drawControlGroupHeader(SDL_Renderer* renderer, int leftX, int rightX, int y, const char* title, int scale) const {
     font.draw(renderer, title, leftX, y, scale, ACCENT_COLOR);
 
     int lineY = y + (scale * 2);
@@ -156,7 +165,8 @@ void MenuRenderer::drawSectionRule(SDL_Renderer* renderer, int leftX, int rightX
     SDL_RenderDrawLine(renderer, lineStartX, lineY, lineEndX, lineY);
 }
 
-void MenuRenderer::drawControlsHeader(SDL_Renderer* renderer, int centerX, int y) const {
+// Draws the centered controls title with divider lines on both sides
+void MenuRenderer::drawControlsTitle(SDL_Renderer* renderer, int centerX, int y) const {
     const char* title = "CONTROLS";
     const int scale = 4;
     const int titleWidth = font.measureText(title, scale);
@@ -169,9 +179,10 @@ void MenuRenderer::drawControlsHeader(SDL_Renderer* renderer, int centerX, int y
     font.drawCentered(renderer, title, centerX, y, scale, PANEL_BORDER);
 }
 
-int MenuRenderer::drawControlSection(SDL_Renderer* renderer, const char* title, const MenuRow* rows, std::size_t rowCount,
-                                     int leftX, int actionLabelX, int rightX, int startY, int rowScale, int rowGap, int sectionGap) const {
-    drawSectionRule(renderer, leftX, rightX, startY, title, 3);
+// Draws a control group and returns the Y position for the next section
+int MenuRenderer::drawControlGroup(SDL_Renderer* renderer, const char* title, const MenuRow* rows, std::size_t rowCount,
+                                   int leftX, int actionLabelX, int rightX, int startY, int rowScale, int rowGap, int sectionGap) const {
+    drawControlGroupHeader(renderer, leftX, rightX, startY, title, 3);
 
     int currentY = startY + 20;
     for (std::size_t index = 0; index < rowCount; ++index) {
@@ -187,9 +198,9 @@ void MenuRenderer::drawMainMenu(SDL_Renderer* renderer) const {
     std::size_t movementRowCount = 0;
     std::size_t magnetRowCount = 0;
     std::size_t systemRowCount = 0;
-    const MenuRow* movementControls = movementRows(movementRowCount);
-    const MenuRow* magnetControls = magnetRows(magnetRowCount);
-    const MenuRow* systemControls = menuSystemRows(systemRowCount);
+    const MenuRow* movementControls = getMovementRows(movementRowCount);
+    const MenuRow* magnetControls = getMagnetRows(magnetRowCount);
+    const MenuRow* systemControls = getMainMenuSystemRows(systemRowCount);
 
     const int panelX = 36;
     const int panelY = 28;
@@ -199,49 +210,50 @@ void MenuRenderer::drawMainMenu(SDL_Renderer* renderer) const {
     const int listLeftX = panelX + 80;
     const int sectionRightX = panelX + panelWidth - 82;
     const int rowScale = 2;
-    int controlLabelColumnWidth = maxControlLabelWidth(movementControls, movementRowCount, rowScale);
+    int controlLabelColumnWidth = measureWidestControlLabel(movementControls, movementRowCount, rowScale);
 
-    int magnetControlLabelWidth = maxControlLabelWidth(magnetControls, magnetRowCount, rowScale);
+    int magnetControlLabelWidth = measureWidestControlLabel(magnetControls, magnetRowCount, rowScale);
     if (magnetControlLabelWidth > controlLabelColumnWidth)
         controlLabelColumnWidth = magnetControlLabelWidth;
 
-    int systemControlLabelWidth = maxControlLabelWidth(systemControls, systemRowCount, rowScale);
+    int systemControlLabelWidth = measureWidestControlLabel(systemControls, systemRowCount, rowScale);
     if (systemControlLabelWidth > controlLabelColumnWidth)
         controlLabelColumnWidth = systemControlLabelWidth;
 
     const int actionLabelX = listLeftX + controlLabelColumnWidth + 34;
 
-    drawOverlayFrame(renderer, panelX, panelY, panelWidth, panelHeight);
+    // Title and prompts are drawn first, then the controls table is stacked below.
+    drawMenuPanel(renderer, panelX, panelY, panelWidth, panelHeight);
     font.drawCentered(renderer, "STEAL", centerX, panelY + 18, 7, ACCENT_COLOR);
 
     const ColoredTextSegment startPrompt[] = {
         {"PRESS ", SECONDARY_TEXT_COLOR},
-        {"ENTER", promptPulseColor()},
+        {"ENTER", getPromptPulseColor()},
         {" TO START", SECONDARY_TEXT_COLOR}
     };
-    drawCenteredSegments(renderer, startPrompt, sizeof(startPrompt) / sizeof(startPrompt[0]), centerX, panelY + 68, 3);
+    drawCenteredSegmentedText(renderer, startPrompt, sizeof(startPrompt) / sizeof(startPrompt[0]), centerX, panelY + 68, 3);
 
     const ColoredTextSegment quitPrompt[] = {
         {"ESC", ACCENT_COLOR},
         {" TO QUIT", SECONDARY_TEXT_COLOR}
     };
-    drawCenteredSegments(renderer, quitPrompt, sizeof(quitPrompt) / sizeof(quitPrompt[0]), centerX, panelY + 92, 3);
+    drawCenteredSegmentedText(renderer, quitPrompt, sizeof(quitPrompt) / sizeof(quitPrompt[0]), centerX, panelY + 92, 3);
 
-    drawControlsHeader(renderer, centerX, panelY + 128);
+    drawControlsTitle(renderer, centerX, panelY + 128);
 
     int controlsY = panelY + 164;
-    controlsY = drawControlSection(renderer, "MOVEMENT", movementControls, movementRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 16, 6);
-    controlsY = drawControlSection(renderer, "MAGNET", magnetControls, magnetRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 16, 6);
-    drawControlSection(renderer, "SYSTEM", systemControls, systemRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 16, 0);
+    controlsY = drawControlGroup(renderer, "MOVEMENT", movementControls, movementRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 16, 6);
+    controlsY = drawControlGroup(renderer, "MAGNET", magnetControls, magnetRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 16, 6);
+    drawControlGroup(renderer, "SYSTEM", systemControls, systemRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 16, 0);
 }
 
 void MenuRenderer::drawPauseMenu(SDL_Renderer* renderer) const {
     std::size_t movementRowCount = 0;
     std::size_t magnetRowCount = 0;
     std::size_t systemRowCount = 0;
-    const MenuRow* movementControls = movementRows(movementRowCount);
-    const MenuRow* magnetControls = magnetRows(magnetRowCount);
-    const MenuRow* systemControls = pauseSystemRows(systemRowCount);
+    const MenuRow* movementControls = getMovementRows(movementRowCount);
+    const MenuRow* magnetControls = getMagnetRows(magnetRowCount);
+    const MenuRow* systemControls = getPauseMenuSystemRows(systemRowCount);
 
     const int panelX = 36;
     const int panelY = 22;
@@ -251,19 +263,19 @@ void MenuRenderer::drawPauseMenu(SDL_Renderer* renderer) const {
     const int listLeftX = panelX + 82;
     const int sectionRightX = panelX + panelWidth - 80;
     const int rowScale = 2;
-    int controlLabelColumnWidth = maxControlLabelWidth(movementControls, movementRowCount, rowScale);
+    int controlLabelColumnWidth = measureWidestControlLabel(movementControls, movementRowCount, rowScale);
 
-    int magnetControlLabelWidth = maxControlLabelWidth(magnetControls, magnetRowCount, rowScale);
+    int magnetControlLabelWidth = measureWidestControlLabel(magnetControls, magnetRowCount, rowScale);
     if (magnetControlLabelWidth > controlLabelColumnWidth)
         controlLabelColumnWidth = magnetControlLabelWidth;
 
-    int systemControlLabelWidth = maxControlLabelWidth(systemControls, systemRowCount, rowScale);
+    int systemControlLabelWidth = measureWidestControlLabel(systemControls, systemRowCount, rowScale);
     if (systemControlLabelWidth > controlLabelColumnWidth)
         controlLabelColumnWidth = systemControlLabelWidth;
 
     const int actionLabelX = listLeftX + controlLabelColumnWidth + 34;
 
-    drawOverlayFrame(renderer, panelX, panelY, panelWidth, panelHeight);
+    drawMenuPanel(renderer, panelX, panelY, panelWidth, panelHeight);
     font.drawCentered(renderer, "PAUSED", centerX, panelY + 18, 7, ACCENT_COLOR);
 
     const ColoredTextSegment resumePrompt[] = {
@@ -271,18 +283,18 @@ void MenuRenderer::drawPauseMenu(SDL_Renderer* renderer) const {
         {" / ", SECONDARY_TEXT_COLOR},
         {"P / ESC TO RESUME", SECONDARY_TEXT_COLOR}
     };
-    drawCenteredSegments(renderer, resumePrompt, sizeof(resumePrompt) / sizeof(resumePrompt[0]), centerX, panelY + 68, 3);
+    drawCenteredSegmentedText(renderer, resumePrompt, sizeof(resumePrompt) / sizeof(resumePrompt[0]), centerX, panelY + 68, 3);
 
     const ColoredTextSegment restartPrompt[] = {
         {"R", ACCENT_COLOR},
         {" TO RESTART LEVEL", SECONDARY_TEXT_COLOR}
     };
-    drawCenteredSegments(renderer, restartPrompt, sizeof(restartPrompt) / sizeof(restartPrompt[0]), centerX, panelY + 92, 3);
+    drawCenteredSegmentedText(renderer, restartPrompt, sizeof(restartPrompt) / sizeof(restartPrompt[0]), centerX, panelY + 92, 3);
 
-    drawControlsHeader(renderer, centerX, panelY + 128);
+    drawControlsTitle(renderer, centerX, panelY + 128);
 
     int controlsY = panelY + 162;
-    controlsY = drawControlSection(renderer, "MOVEMENT", movementControls, movementRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 15, 6);
-    controlsY = drawControlSection(renderer, "MAGNET", magnetControls, magnetRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 15, 6);
-    drawControlSection(renderer, "SYSTEM", systemControls, systemRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 15, 0);
+    controlsY = drawControlGroup(renderer, "MOVEMENT", movementControls, movementRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 15, 6);
+    controlsY = drawControlGroup(renderer, "MAGNET", magnetControls, magnetRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 15, 6);
+    drawControlGroup(renderer, "SYSTEM", systemControls, systemRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 15, 0);
 }
