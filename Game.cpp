@@ -23,6 +23,10 @@ int Game::error(const string& s) {
     return -1;
 }
 
+bool Game::isConfirmInput(SDL_Keycode key) {
+    return key == SDLK_RETURN || key == SDLK_KP_ENTER;
+}
+
 int Game::init() {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0)
         return error("SDL could not initialize");
@@ -34,6 +38,8 @@ int Game::init() {
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
     if (renderer == NULL)
         return error("Renderer could not be created");
+
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
     if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
         cerr << "SDL_mixer could not initialized. SDL_mixer Error: " << Mix_GetError() << endl;
@@ -160,6 +166,46 @@ int Game::loadCurrentLevel() {
     return loadLevel(levelFiles[currentLevelIndex]);
 }
 
+int Game::restartCurrentLevel() {
+    return loadCurrentLevel();
+}
+
+void Game::clearCurrentLevelInput() {
+    if (level != nullptr)
+        level->clearPlayerInput();
+}
+
+bool Game::startGame() {
+    if (level == nullptr && loadCurrentLevel() != 0)
+        return false;
+
+    clearCurrentLevelInput();
+
+    gameState = GameState::Playing;
+    Mix_ResumeMusic();
+    return true;
+}
+
+void Game::pauseGame() {
+    if (gameState != GameState::Playing)
+        return;
+
+    clearCurrentLevelInput();
+
+    gameState = GameState::Paused;
+    Mix_PauseMusic();
+}
+
+void Game::resumeGame() {
+    if (gameState != GameState::Paused)
+        return;
+
+    clearCurrentLevelInput();
+
+    gameState = GameState::Playing;
+    Mix_ResumeMusic();
+}
+
 void Game::handleEvents() {
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT) {
@@ -167,12 +213,80 @@ void Game::handleEvents() {
             break;
         }
 
-        level->handleEvent(event);
+        switch (gameState) {
+            case GameState::Menu:
+                handleMenuEvent(event);
+                break;
+            case GameState::Playing:
+                handlePlayingEvent(event);
+                break;
+            case GameState::Paused:
+                handlePausedEvent(event);
+                break;
+        }
+    }
+}
+
+void Game::handleMenuEvent(const SDL_Event& currentEvent) {
+    if (currentEvent.type != SDL_KEYDOWN || currentEvent.key.repeat != 0)
+        return;
+
+    const SDL_Keycode key = currentEvent.key.keysym.sym;
+    if (isConfirmInput(key)) {
+        if (!startGame())
+            running = false;
+        return;
+    }
+
+    if (key == SDLK_ESCAPE)
+        running = false;
+}
+
+void Game::handlePlayingEvent(const SDL_Event& currentEvent) {
+    if (currentEvent.type == SDL_KEYDOWN && currentEvent.key.repeat == 0) {
+        const SDL_Keycode key = currentEvent.key.keysym.sym;
+        if (key == SDLK_ESCAPE || key == SDLK_p) {
+            pauseGame();
+            return;
+        }
+    }
+
+    if (level != nullptr)
+        level->handleEvent(currentEvent);
+}
+
+void Game::handlePausedEvent(const SDL_Event& currentEvent) {
+    if (currentEvent.type != SDL_KEYDOWN || currentEvent.key.repeat != 0)
+        return;
+
+    const SDL_Keycode key = currentEvent.key.keysym.sym;
+    if (key == SDLK_ESCAPE || key == SDLK_p || isConfirmInput(key)) {
+        resumeGame();
+        return;
+    }
+
+    if (key == SDLK_r) {
+        if (restartCurrentLevel() != 0) {
+            running = false;
+            return;
+        }
+
+        gameState = GameState::Playing;
+        Mix_ResumeMusic();
     }
 }
 
 void Game::update() {
+    if (gameState != GameState::Playing || level == nullptr)
+        return;
+
     level->update(DELTA_TIME);
+
+    if (level->hasFailed()) {
+        if (restartCurrentLevel() != 0)
+            running = false;
+        return;
+    }
 
     if (!level->isComplete())
         return;
@@ -185,11 +299,25 @@ void Game::update() {
         running = false;
 }
 
+void Game::drawMenuOverlay() {
+    menuRenderer.drawMainMenu(renderer);
+}
+
+void Game::drawPauseOverlay() {
+    menuRenderer.drawPauseMenu(renderer);
+}
+
 void Game::draw() {
     SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
     SDL_RenderClear(renderer);
 
-    level->draw();
+    if (level != nullptr)
+        level->draw();
+
+    if (gameState == GameState::Menu)
+        drawMenuOverlay();
+    else if (gameState == GameState::Paused)
+        drawPauseOverlay();
 
     SDL_RenderPresent(renderer);
 }
@@ -201,10 +329,8 @@ int Game::run() {
     if (loadLevelFiles() != 0)
         return -1;
 
-    if (loadCurrentLevel() != 0)
-        return -1;
-
     running = true;
+    gameState = GameState::Menu;
 
     while (running) {
         handleEvents();

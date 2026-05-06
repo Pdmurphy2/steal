@@ -351,8 +351,22 @@ void Player::Draw(Camera *cam)
     Character.Draw();
 }
 
-void Player::Jump()
-{
-    // Start the jump buffer
+void Player::clearInputState() {
+    MoveLeft = false;
+    MoveRight = false;
+    MetalPush = false;
+    MetalPull = false;
+    PreviewPush = false;
+    PreviewPull = false;
+    Grounded.Set(false);
+    Jumping.Set(false);
+    PushTakeoffGrace.Set(false);
+    stopPullSound();
+    stopPushSound();
+    UpdateAnimation({0, 0});
+}
+
+void Player::Jump() {
+    //Start the jump buffer
     Jumping.Set(true);
 }
