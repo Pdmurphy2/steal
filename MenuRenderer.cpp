@@ -1,7 +1,8 @@
 #include "MenuRenderer.hpp"
-
+#include <string>
 #include "Global.h"
 
+// Shared menu colors keep all overlay screens visually consistent.
 const SDL_Color PANEL_FILL = {DARK_MAROON, 230};
 const SDL_Color PANEL_BORDER = {WHITE, 255};
 const SDL_Color TEXT_COLOR = {WHITE, 255};
@@ -12,7 +13,6 @@ const SDL_Color GRID_COLOR = {DEEP_BRICK, 80};
 const SDL_Color CORNER_COLOR = {RUST, 180};
 const SDL_Color PROMPT_PULSE_COLOR = {SALMON, 255};
 
-// Returns movement control rows
 const MenuRenderer::MenuRow* MenuRenderer::getMovementRows(std::size_t& rowCount) {
     static const MenuRow rows[] = {
         {"A | LEFT", "MOVE LEFT"},
@@ -25,7 +25,6 @@ const MenuRenderer::MenuRow* MenuRenderer::getMovementRows(std::size_t& rowCount
     return rows;
 }
 
-// Returns magnet control rows
 const MenuRenderer::MenuRow* MenuRenderer::getMagnetRows(std::size_t& rowCount) {
     static const MenuRow rows[] = {
         {"SHIFT | J", "PUSH"},
@@ -38,10 +37,10 @@ const MenuRenderer::MenuRow* MenuRenderer::getMagnetRows(std::size_t& rowCount) 
     return rows;
 }
 
-// Returns main menu system control rows
 const MenuRenderer::MenuRow* MenuRenderer::getMainMenuSystemRows(std::size_t& rowCount) {
     static const MenuRow rows[] = {
         {"ENTER", "START"},
+        {"L", "LEVEL SELECT"},
         {"ESC", "QUIT"}
     };
 
@@ -49,10 +48,10 @@ const MenuRenderer::MenuRow* MenuRenderer::getMainMenuSystemRows(std::size_t& ro
     return rows;
 }
 
-// Returns pause menu system control rows
 const MenuRenderer::MenuRow* MenuRenderer::getPauseMenuSystemRows(std::size_t& rowCount) {
     static const MenuRow rows[] = {
         {"P / ESC", "RESUME"},
+        {"L", "LEVEL SELECT"},
         {"R", "RESTART LEVEL"}
     };
 
@@ -222,7 +221,7 @@ void MenuRenderer::drawMainMenu(SDL_Renderer* renderer) const {
 
     const int actionLabelX = listLeftX + controlLabelColumnWidth + 34;
 
-    // Title and prompts are drawn first, then the controls table is stacked below.
+    // Title and prompts are drawn first, then the controls table is stacked below
     drawMenuPanel(renderer, panelX, panelY, panelWidth, panelHeight);
     font.drawCentered(renderer, "STEAL", centerX, panelY + 18, 7, ACCENT_COLOR);
 
@@ -245,6 +244,76 @@ void MenuRenderer::drawMainMenu(SDL_Renderer* renderer) const {
     controlsY = drawControlGroup(renderer, "MOVEMENT", movementControls, movementRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 16, 6);
     controlsY = drawControlGroup(renderer, "MAGNET", magnetControls, magnetRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 16, 6);
     drawControlGroup(renderer, "SYSTEM", systemControls, systemRowCount, listLeftX, actionLabelX, sectionRightX, controlsY, rowScale, 16, 0);
+}
+
+void MenuRenderer::drawLevelSelectMenu(SDL_Renderer* renderer, std::size_t selectedLevelIndex, std::size_t levelCount) const {
+    const int panelX = 74;
+    const int panelY = 48;
+    const int panelWidth = SCREEN_W - (panelX * 2);
+    const int panelHeight = SCREEN_H - (panelY * 2);
+    const int centerX = SCREEN_W / 2;
+    const int rowScale = 3;
+    const int rowHeight = 34;
+    const int rowWidth = 300;
+    const int levelRowX = centerX - (rowWidth / 2);
+    const int listTopY = panelY + 112;
+    const std::size_t maxVisibleRows = 7; // Only show part of the list so extra levels stay inside the menu panel
+
+    drawMenuPanel(renderer, panelX, panelY, panelWidth, panelHeight);
+    font.drawCentered(renderer, "LEVEL SELECT", centerX, panelY + 24, 5, ACCENT_COLOR);
+
+    if (levelCount == 0) {
+        font.drawCentered(renderer, "NO LEVELS FOUND", centerX, listTopY + 36, rowScale, TEXT_COLOR);
+    } else {
+        std::size_t visibleRowCount = levelCount;
+        if (visibleRowCount > maxVisibleRows)
+            visibleRowCount = maxVisibleRows;
+
+        std::size_t firstVisibleLevelIndex = 0;
+        if (levelCount > maxVisibleRows) {
+            // Move the visible window so the selected level remains on screen
+            const std::size_t halfWindow = maxVisibleRows / 2;
+            if (selectedLevelIndex > halfWindow)
+                firstVisibleLevelIndex = selectedLevelIndex - halfWindow;
+
+            if (firstVisibleLevelIndex + maxVisibleRows > levelCount)
+                firstVisibleLevelIndex = levelCount - maxVisibleRows;
+        }
+
+        for (std::size_t visibleRow = 0; visibleRow < visibleRowCount; ++visibleRow) {
+            const std::size_t levelIndex = firstVisibleLevelIndex + visibleRow;
+            const int levelRowY = listTopY + ((int)visibleRow * rowHeight);
+            const bool isSelected = levelIndex == selectedLevelIndex;
+            const std::string levelLabel = "LEVEL " + std::to_string(levelIndex + 1);
+
+            // Highlight selected level row
+            if (isSelected) { 
+                SDL_Rect highlightRect = {levelRowX - 16, levelRowY - 8, rowWidth + 32, 28};
+                SDL_SetRenderDrawColor(renderer, ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, 88);
+                SDL_RenderFillRect(renderer, &highlightRect);
+                SDL_SetRenderDrawColor(renderer, PANEL_BORDER.r, PANEL_BORDER.g, PANEL_BORDER.b, PANEL_BORDER.a);
+                SDL_RenderDrawRect(renderer, &highlightRect);
+                SDL_Rect markerRect = {levelRowX - 38, levelRowY - 4, 12, 18};
+                SDL_SetRenderDrawColor(renderer, ACCENT_COLOR.r, ACCENT_COLOR.g, ACCENT_COLOR.b, ACCENT_COLOR.a);
+                SDL_RenderFillRect(renderer, &markerRect);
+            }
+
+            font.drawCentered(renderer, levelLabel, centerX, levelRowY, rowScale, isSelected ? PANEL_BORDER : SECONDARY_TEXT_COLOR);
+        }
+    }
+
+    const ColoredTextSegment selectPrompt[] = {
+        {"UP DOWN", ACCENT_COLOR},
+        {" SELECT", SECONDARY_TEXT_COLOR}
+    };
+    drawCenteredSegmentedText(renderer, selectPrompt, sizeof(selectPrompt) / sizeof(selectPrompt[0]), centerX, panelY + panelHeight - 74, 2);
+
+    const ColoredTextSegment startPrompt[] = {
+        {"ENTER", getPromptPulseColor()},
+        {" START", SECONDARY_TEXT_COLOR},
+        {"  ESC BACK", SECONDARY_TEXT_COLOR}
+    };
+    drawCenteredSegmentedText(renderer, startPrompt, sizeof(startPrompt) / sizeof(startPrompt[0]), centerX, panelY + panelHeight - 48, 2);
 }
 
 void MenuRenderer::drawPauseMenu(SDL_Renderer* renderer) const {
@@ -275,6 +344,7 @@ void MenuRenderer::drawPauseMenu(SDL_Renderer* renderer) const {
 
     const int actionLabelX = listLeftX + controlLabelColumnWidth + 34;
 
+    // Title and prompts are drawn first, then the controls table is stacked below
     drawMenuPanel(renderer, panelX, panelY, panelWidth, panelHeight);
     font.drawCentered(renderer, "PAUSED", centerX, panelY + 18, 7, ACCENT_COLOR);
 

@@ -1,10 +1,10 @@
 #include "TinyBitmapFont.hpp"
-
 #include <cctype>
 
 using namespace std;
 
 const TinyBitmapFont::Glyph& TinyBitmapFont::glyphFor(char ch) {
+    // Each glyph is a 3 by 5 bitmap stored as text
     static const Glyph BLANK = {"000", "000", "000", "000", "000"};
     static const Glyph COLON = {"000", "010", "000", "010", "000"};
     static const Glyph DASH = {"000", "000", "111", "000", "000"};
@@ -46,6 +46,7 @@ const TinyBitmapFont::Glyph& TinyBitmapFont::glyphFor(char ch) {
     static const Glyph Y = {"101", "101", "010", "010", "010"};
     static const Glyph Z = {"111", "001", "010", "100", "111"};
 
+    // The font treats lowercase letters as uppercase and skips unsupported symbols
     const int normalizedChar = std::toupper(static_cast<unsigned char>(ch));
     switch (normalizedChar) {
         case ' ': return BLANK;
@@ -96,15 +97,18 @@ int TinyBitmapFont::measureText(const string& text, int scale) const {
     if (text.empty())
         return 0;
 
+    // Each character is 3 pixels wide with 1 pixel of spacing between characters
     return (int)text.size() * (scale * 4) - scale;
 }
 
-void TinyBitmapFont::draw(SDL_Renderer* renderer, const string& text, int x, int y, int scale, const SDL_Color& color) const {
+void TinyBitmapFont::draw(SDL_Renderer* renderer, const string& text, int x, int y, int scale, 
+                          const SDL_Color& color) const {
     SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
 
     int cursorX = x;
     for (char ch : text) {
         const Glyph& glyph = glyphFor(ch);
+        // Draw one scaled rectangle for every filled pixel in the glyph
         for (int row = 0; row < (int)glyph.size(); ++row) {
             for (int col = 0; col < 3; ++col) {
                 if (glyph[row][col] != '1')

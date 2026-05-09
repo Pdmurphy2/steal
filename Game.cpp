@@ -91,9 +91,11 @@ int Game::loadLevelFiles() {
     const string prefix = "level";
 
     currentLevelIndex = 0;
+    selectedLevelIndex = 0;
     levelFiles.clear();
 
     try {
+        // Store by level number so level10.txt does not come before level2.txt
         map<int, string> levels;
 
         for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(levelsDirectory)) {
@@ -113,7 +115,7 @@ int Game::loadLevelFiles() {
             if (filePrefix != prefix)
                 continue;
 
-            // Everything after "level" should be a number (ex: '1')
+            // Everything after "level" should be a number: (ex: '1')
             const string levelNumberText = fileStem.substr(prefix.size());
             if (levelNumberText.empty())
                 continue;
@@ -130,7 +132,6 @@ int Game::loadLevelFiles() {
                 continue;
 
             int levelNumber = stoi(levelNumberText);
-            // Store the file path using the level number as the key
             levels[levelNumber] = filePath.string();
         }
 
@@ -185,6 +186,28 @@ bool Game::startGame() {
     return true;
 }
 
+bool Game::startSelectedLevel() {
+    if (levelFiles.empty())
+        return false;
+
+    currentLevelIndex = selectedLevelIndex;
+    if (loadCurrentLevel() != 0)
+        return false;
+
+    clearCurrentLevelInput();
+
+    gameState = GameState::Playing;
+    Mix_ResumeMusic();
+    return true;
+}
+
+void Game::openLevelSelect(GameState returnState) {
+    selectedLevelIndex = currentLevelIndex;
+    levelSelectReturnState = returnState;
+    clearCurrentLevelInput();
+    gameState = GameState::LevelSelect;
+}
+
 void Game::pauseGame() {
     if (gameState != GameState::Playing)
         return;
@@ -216,6 +239,9 @@ void Game::handleEvents() {
             case GameState::Menu:
                 handleMenuEvent(event);
                 break;
+            case GameState::LevelSelect:
+                handleLevelSelectEvent(event);
+                break;
             case GameState::Playing:
                 handlePlayingEvent(event);
                 break;
@@ -237,8 +263,48 @@ void Game::handleMenuEvent(const SDL_Event& currentEvent) {
         return;
     }
 
+    if (key == SDLK_l) {
+        openLevelSelect(GameState::Menu);
+        return;
+    }
+
     if (key == SDLK_ESCAPE)
         running = false;
+}
+
+void Game::handleLevelSelectEvent(const SDL_Event& currentEvent) {
+    if (currentEvent.type != SDL_KEYDOWN || currentEvent.key.repeat != 0)
+        return;
+
+    const SDL_Keycode key = currentEvent.key.keysym.sym;
+    if (key == SDLK_ESCAPE) {
+        gameState = levelSelectReturnState;
+        return;
+    }
+
+    if (isConfirmInput(key)) {
+        if (!startSelectedLevel())
+            running = false;
+        return;
+    }
+
+    if (levelFiles.empty())
+        return;
+
+    // Wrap around so the player can cycle through the list in either direction
+    if (key == SDLK_w || key == SDLK_UP) {
+        if (selectedLevelIndex == 0)
+            selectedLevelIndex = levelFiles.size() - 1;
+        else
+            selectedLevelIndex--;
+        return;
+    }
+
+    if (key == SDLK_s || key == SDLK_DOWN) {
+        selectedLevelIndex++;
+        if (selectedLevelIndex >= levelFiles.size())
+            selectedLevelIndex = 0;
+    }
 }
 
 void Game::handlePlayingEvent(const SDL_Event& currentEvent) {
@@ -261,6 +327,11 @@ void Game::handlePausedEvent(const SDL_Event& currentEvent) {
     const SDL_Keycode key = currentEvent.key.keysym.sym;
     if (key == SDLK_ESCAPE || key == SDLK_p || isConfirmInput(key)) {
         resumeGame();
+        return;
+    }
+
+    if (key == SDLK_l) {
+        openLevelSelect(GameState::Paused);
         return;
     }
 
@@ -302,6 +373,10 @@ void Game::drawMenuOverlay() {
     menuRenderer.drawMainMenu(renderer);
 }
 
+void Game::drawLevelSelectOverlay() {
+    menuRenderer.drawLevelSelectMenu(renderer, selectedLevelIndex, levelFiles.size());
+}
+
 void Game::drawPauseOverlay() {
     menuRenderer.drawPauseMenu(renderer);
 }
@@ -315,6 +390,8 @@ void Game::draw() {
 
     if (gameState == GameState::Menu)
         drawMenuOverlay();
+    else if (gameState == GameState::LevelSelect)
+        drawLevelSelectOverlay();
     else if (gameState == GameState::Paused)
         drawPauseOverlay();
 

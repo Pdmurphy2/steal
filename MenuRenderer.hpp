@@ -7,6 +7,7 @@
 class MenuRenderer {
 public:
     void drawMainMenu(SDL_Renderer* renderer) const;
+    void drawLevelSelectMenu(SDL_Renderer* renderer, std::size_t selectedLevelIndex, std::size_t levelCount) const;
     void drawPauseMenu(SDL_Renderer* renderer) const;
 
 private:

@@ -23,6 +23,7 @@ private:
 
     enum class GameState {
         Menu,
+        LevelSelect,
         Playing,
         Paused
     };
@@ -33,10 +34,12 @@ private:
     bool running = false;
     Mix_Music* backgroundMusic = nullptr;
     std::size_t currentLevelIndex = 0;
+    std::size_t selectedLevelIndex = 0;
     std::vector<std::string> levelFiles;
     std::unique_ptr<Level> level;
     MenuRenderer menuRenderer;
     GameState gameState = GameState::Menu;
+    GameState levelSelectReturnState = GameState::Menu;
 
     int error(const std::string& s);
     static bool isConfirmInput(SDL_Keycode key);
@@ -48,14 +51,18 @@ private:
     int restartCurrentLevel();
     void clearCurrentLevelInput();
     bool startGame();
+    bool startSelectedLevel();
+    void openLevelSelect(GameState returnState);
     void pauseGame();
     void resumeGame();
     void handleEvents();
     void handleMenuEvent(const SDL_Event& event);
+    void handleLevelSelectEvent(const SDL_Event& event);
     void handlePlayingEvent(const SDL_Event& event);
     void handlePausedEvent(const SDL_Event& event);
     void update();
     void drawMenuOverlay();
+    void drawLevelSelectOverlay();
     void drawPauseOverlay();
     void draw();
 };
