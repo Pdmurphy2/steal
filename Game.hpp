@@ -6,6 +6,7 @@
 #include <vector>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
+#include "MenuRenderer.hpp"
 
 class Level;
 
@@ -20,6 +21,12 @@ private:
     static constexpr float DELTA_TIME = 1.0f / 60.0f;
     static const int BACKGROUND_MUSIC_VOLUME = 24;
 
+    enum class GameState {
+        Menu,
+        Playing,
+        Paused
+    };
+
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
     SDL_Event event = {};
@@ -28,14 +35,27 @@ private:
     std::size_t currentLevelIndex = 0;
     std::vector<std::string> levelFiles;
     std::unique_ptr<Level> level;
+    MenuRenderer menuRenderer;
+    GameState gameState = GameState::Menu;
 
     int error(const std::string& s);
+    static bool isConfirmInput(SDL_Keycode key);
     int init();
     void cleanup();
     int loadLevelFiles();
     int loadLevel(const std::string& filePath);
     int loadCurrentLevel();
+    int restartCurrentLevel();
+    void clearCurrentLevelInput();
+    bool startGame();
+    void pauseGame();
+    void resumeGame();
     void handleEvents();
+    void handleMenuEvent(const SDL_Event& event);
+    void handlePlayingEvent(const SDL_Event& event);
+    void handlePausedEvent(const SDL_Event& event);
     void update();
+    void drawMenuOverlay();
+    void drawPauseOverlay();
     void draw();
 };

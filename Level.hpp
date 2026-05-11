@@ -24,6 +24,8 @@ public:
     void handleEvent(const SDL_Event& event);
     void update(float delta);
     bool isComplete() const;
+    bool hasFailed() const;
+    void clearPlayerInput();
     void draw();
 
 private:
@@ -38,6 +40,7 @@ private:
     SDL_Point playerSpawnPosition = {0, 0};
     int worldWidth = 0;
     int worldHeight = 0;
+    bool levelFailed = false;
 
     struct MetalObjectData {
         int tileX = 0;
@@ -125,7 +128,6 @@ private:
     float playerCenterX() const;
     bool isTouchingHazard() const;
     bool isPlayerOutsideLevelBounds() const;
-    void respawnPlayer();
     void drawBlocks();
     void drawMetalObject(const RigidBody& metalObject);
     void drawMetalObjects();
