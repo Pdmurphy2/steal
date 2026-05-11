@@ -59,6 +59,8 @@ int Game::init() {
 
     Mix_VolumeMusic(BACKGROUND_MUSIC_VOLUME);
 
+    
+
     return 0;
 }
 
@@ -367,6 +369,8 @@ void Game::update() {
 
     if (loadCurrentLevel() != 0)
         running = false;
+
+    
 }
 
 void Game::drawMenuOverlay() {
@@ -407,6 +411,8 @@ int Game::run() {
 
     running = true;
     gameState = GameState::Menu;
+
+    
 
     while (running) {
         handleEvents();

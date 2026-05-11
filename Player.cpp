@@ -131,16 +131,30 @@ Vector2 Player::MovementDirection() {
 }
 
 void Player::UpdateAnimation(const Vector2& moveDirection) {
-    if (moveDirection.x > 0) {
+    if (moveDirection.x > 0 && !Jumping.isActive()) {
         facingRight = true;
         Character.SetRow(RIGHT_ROW);
         Character.Play();
         return;
     }
 
-    if (moveDirection.x < 0) {
+    if (moveDirection.x < 0 && !Jumping.isActive()) {
         facingRight = false;
         Character.SetRow(LEFT_ROW);
+        Character.Play();
+        return;
+    }
+
+    if (moveDirection.x < 0 && Jumping.isActive()){
+        facingRight = false;
+        Character.SetRow(JUMPLEFT_ROW);
+        Character.Play();
+        return;
+    }
+
+    if (moveDirection.x > 0 && Jumping.isActive()){
+        facingRight = true;
+        Character.SetRow(JUMPRIGHT_ROW);
         Character.Play();
         return;
     }
@@ -374,4 +388,5 @@ void Player::clearInputState() {
 void Player::Jump() {
     //Start the jump buffer
     Jumping.Set(true);
+    Character.Draw();
 }

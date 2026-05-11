@@ -46,6 +46,8 @@ public:
     void Jump();
 
 private:
+    static constexpr int JUMPRIGHT_ROW = 0;
+    static constexpr int JUMPLEFT_ROW = 1;
     static constexpr int RIGHT_ROW = 2;
     static constexpr int LEFT_ROW = 3;
     static constexpr int PLAYER_SIZE = 16;
