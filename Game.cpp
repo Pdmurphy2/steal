@@ -5,8 +5,7 @@
 #include <map>
 #include <memory>
 #include <stdexcept>
-#include <SDL.h>
-#include <SDL_mixer.h>
+#include <SDL2/SDL.h>
 #include "Global.h"
 #include "Level.hpp"
 

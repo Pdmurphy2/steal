@@ -5,7 +5,7 @@
 #include "Camera.hpp"
 #include "Sprite.hpp"
 #include "AnimatedSprite.hpp"
-#include <SDL.h>
+#include <SDL2/SDL.h>
 #include <algorithm>
 #include <cmath>
 #include <SDL_mixer.h>

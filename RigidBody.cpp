@@ -2,7 +2,7 @@
 #include "Physics.hpp"
 #include "RigidBody.hpp"
 #include <algorithm>
-#include <SDL.h>
+#include <SDL2/SDL.h>
 #include <string>
 
 RigidBody::RigidBody(Vector2 position, float width, float height, bool _static, std::string type /* = "" */, bool blocksMagnetism /* = true */) {

@@ -11,7 +11,7 @@ References:
 #pragma once
 #include <algorithm>
 #include <cmath>
-#include <SDL.h>
+#include <SDL2/SDL.h>
 
 class Camera {
 public:
@@ -33,7 +33,7 @@ public:
              
         SDL_Rect worldToScreenRect(const SDL_Rect& worldRect) const;  // Convert world rect to screen
         int worldToScreenX(float worldX) const;  // Convert world x to screen
-        int worldToScreenY(float worldY) const;
+        int worldToScreenY(float worldY) const;  // Convert world y to screen
         void snapTo(float targetX);
         void update(float targetX, float targetY, float targetVx, float dt);
     

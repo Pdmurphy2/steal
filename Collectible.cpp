@@ -1,5 +1,5 @@
 #include "Collectible.hpp"
-#include <SDL.h>
+#include <SDL2/SDL.h>
 #include "Camera.hpp"
 #include "RigidBody.hpp"
 

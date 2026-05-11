@@ -2,7 +2,7 @@
 
 #include <map>
 #include <string>
-#include <SDL.h>
+#include <SDL2/SDL.h>
 
 class MediaManager{
     std::map<std::string, SDL_Texture*> images;

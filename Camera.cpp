@@ -1,6 +1,6 @@
 #include <algorithm>
 #include <cmath>
-#include <SDL.h>
+#include <SDL2/SDL.h>
 #include "Camera.hpp"
 
 using namespace std;

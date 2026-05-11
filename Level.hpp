@@ -4,7 +4,7 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <SDL.h>
+#include <SDL2/SDL.h>
 #include "ArrowIndicator.hpp"
 #include "Camera.hpp"
 #include "Global.h"

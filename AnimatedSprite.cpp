@@ -1,4 +1,4 @@
-#include <SDL.h>
+#include <SDL2/SDL.h>s
 #include <string>
 #include "AnimatedSprite.hpp"
 #include "MediaManager.hpp"
