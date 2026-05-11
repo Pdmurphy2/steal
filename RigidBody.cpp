@@ -20,14 +20,12 @@ RigidBody::RigidBody(Vector2 position, float width, float height, bool _static, 
     Physics::GetInstance().AddRigidBody(this);
 
     // Metal objects can be pushed/pulled by magnatism
-    if (isMetal) { 
-        Physics::GetInstance().AddMetalObject(this);  
-    }
+    if (isMetal) { Physics::GetInstance().AddMetalObject(this); }
 
     // Check if "hazard" appears anywhere in the type string.
-    if (type.find("hazard") != std::string::npos) { 
-        Physics::GetInstance().AddHazardObject(this); 
-    }
+    if (type.find("hazard") != std::string::npos) { Physics::GetInstance().AddHazardObject(this); }
+
+    if (type.find("moving_platform") != std::string::npos) { Kinematic = true; }
 }
 
 bool RigidBody::operator==(RigidBody& other) {
@@ -76,7 +74,7 @@ void RigidBody::AddForce(Vector2 Force) {
 
 void RigidBody::Update(float delta) {
     //Apply gravity
-    Velocity.y += 1000.0f * delta; 
+    if (!Kinematic) { Velocity.y += 1000.0f * delta; }
 
     //Apply velocity
     Position += Velocity * delta;
@@ -88,14 +86,16 @@ void RigidBody::Update(float delta) {
         if (prb == this) continue;
         if (IsColliding(*prb)) {
             Vector2 normal = GetNormal(*prb);
-            //if not static: move away
-            if (!Static) {
+            //if not static AND not kinematic: move away
+            if (!Static && !Kinematic) {
                 //if normal is upwards
                 if (normal.Equals({0, -1})) {
                     Grounded = true;
                     Floor = prb;
                     if (Velocity.y > 0) Velocity.y = 0;
                     Position = {Position.x, prb->Position.y - Height};
+
+                    /* PLAYER ON MOVING PLATFORM PHYSICS HERE */
                 }
                 //if normal is downwards
                 if (normal.Equals({0, 1})) {
@@ -114,14 +114,14 @@ void RigidBody::Update(float delta) {
                 }
             }
 
-            //If the other object is not static: push them away
-            if (!prb->Static)
+            //If the other object is not static AND not kinematic: push them away
+            if (!prb->Static && !prb->Kinematic)
                 prb->AddForce(-normal * PUSH_FORCE * delta);
         }    
     }
 
-    //If grounded: apply friction
-    if (Grounded)
+    //If grounded AND not kinematic: apply friction
+    if (Grounded && !Kinematic)
         Velocity = Velocity.Lerp({0, 0}, delta * FRICTION);
 }
 

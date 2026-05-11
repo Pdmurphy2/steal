@@ -8,6 +8,7 @@
 #include "ArrowIndicator.hpp"
 #include "Camera.hpp"
 #include "Global.h"
+#include "MovingPlatform.hpp"
 
 class Collectible;
 class Player;
@@ -35,6 +36,7 @@ private:
     std::vector<std::unique_ptr<RigidBody>> rigidBodies;
     std::vector<std::unique_ptr<Collectible>> collectibles;
     std::vector<SDL_Rect> basicBlocks;
+    std::vector<std::unique_ptr<MovingPlatform>> movingPlatforms;
     SDL_Point playerSpawnPosition = {0, 0};
     int worldWidth = 0;
     int worldHeight = 0;
@@ -64,6 +66,15 @@ private:
         int tileY = 0;
     };
 
+    struct MovingPlatformData {
+        int startTileX = 0;
+        int startTileY = 0;
+        int widthTiles = 1;
+        int heightTiles = 1;
+        int endTileX = 0;
+        int endTileY = 0;
+    };
+    
     struct ParsedLevelData {
         int tileWidth = 0;
         int tileHeight = 0;
@@ -74,6 +85,7 @@ private:
         std::vector<HazardObjectData> hazardObjects;
         std::vector<MetalHazardObjectData> metalHazardObjects;
         std::vector<CollectibleData> collectibles;
+        std::vector<MovingPlatformData> movingPlatform;
     };
 
     static const char EMPTY_TILE = '.';
@@ -90,6 +102,9 @@ private:
     static const char CROWN_TILE = 'C';
     static const char COIN_BAG_TILE = '$';
     static const char GEM_TILE = '*';
+    static const char MOV_PLATFORM_START = 'S';
+    static const char MOV_PLATFORM_TRACK = ':';
+    static const char MOV_PLATFORM_END = 'F';
 
     static bool isSolidTile(char tile);
     static std::string tileErrorMessage(const std::string& filePath, char tile, int tileX, int tileY);
@@ -98,12 +113,16 @@ private:
     void loadFromFile(const std::string& filePath);
     void addBlocks(const std::vector<std::string>& rows);
     void addFixedHazards(const std::vector<std::string>& rows);
+    void addMovingPlatforms(const std::vector<std::string>& rows);
+    
     RigidBody& addRigidBody(float x, float y, float width, float height, bool isStatic, const std::string& type = "");
     void addBlock(int tileX, int tileY, int tileWidthInTiles = 1, int tileHeightInTiles = 1);
     void addMetalObject(int tileX, int tileY, bool isStatic, int tileWidthInTiles = 1, int tileHeightInTiles = 1);
     void addHazardObject(int tileX, int tileY, bool isStatic, int tileWidthInTiles = 1, int tileHeightInTiles = 1);
     void addMetalHazardObject(int tileX, int tileY, bool isStatic);
     void addCollectible(const std::string& spriteName, int tileX, int tileY);
+    void addMovingPlatform(const MovingPlatformData& data);
+
     static SDL_Rect shrinkRect(SDL_Rect rect, int shrinkX, int shrinkY);
     static bool rectanglesAreSeparated(const SDL_Rect& firstRect, const SDL_Rect& secondRect);
     float playerCenterX() const;
@@ -117,4 +136,5 @@ private:
     void drawHazardObject(const RigidBody& hazardObject);
     void drawHazardObjects();
     void drawCollectibles();
+    void drawMovingPlatforms();
 };
