@@ -3,7 +3,7 @@ PROJ=steal
 UNAME_S := $(shell uname -s)
 
 ifeq ($(UNAME_S),Darwin)
-    CXX = clang++
+    CXX = g++
 else
     CXX = g++
 endif

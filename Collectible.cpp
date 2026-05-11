@@ -24,7 +24,7 @@ void Collectible::checkCollectedBy(RigidBody& playerBody) {
 void Collectible::draw(const Camera& cam) {
     if (collected) return;
 
-    sprite.Move(cam.worldToScreenX((float)rect.x), rect.y); // Place before drawing
+    sprite.Move(cam.worldToScreenX((float)rect.x), cam.worldToScreenY((float)rect.y)); // Place before drawing
     sprite.Draw();
 }
 
