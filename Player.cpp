@@ -5,7 +5,6 @@
 #include "Camera.hpp"
 #include "Sprite.hpp"
 #include "AnimatedSprite.hpp"
-#include "Sound.hpp"
 #include <SDL2/SDL.h>
 #include <algorithm>
 #include <cmath>
@@ -137,7 +136,7 @@ bool Player::isValidMagnetTarget(const RigidBody *target) const
 {
     if (Body == nullptr || target == nullptr || target == Body.get())
         return false;
-
+ 
     Vector2 playerCenter = Body->Center();
     Vector2 targetCenter = target->Center();
     if (playerCenter.DistanceTo(targetCenter) > MAGNET_RADIUS)
@@ -190,12 +189,12 @@ void Player::Input(SDL_Event event)
         else if (key == SDLK_LSHIFT || key == SDLK_j)
         {
             MetalPush = true;
-            Player.playPushSound();
+            Sound.playPushSound();
         }
         else if (key == SDLK_LCTRL || key == SDLK_k)
         {
             MetalPull = true;
-            Player.playPullSound();
+            Sound.playPullSound();
         }
         else if (key == SDLK_u)
         {
@@ -221,12 +220,12 @@ void Player::Input(SDL_Event event)
         else if (key == SDLK_LSHIFT || key == SDLK_j)
         {
             MetalPush = false;
-            Player.stopPushSound();
+            Sound.stopPushSound();
         }
         else if (key == SDLK_LCTRL || key == SDLK_k)
         {
             MetalPull = false;
-            Player.stopPullSound();
+            Sound.stopPullSound();
         }
         else if (key == SDLK_u)
         {

@@ -4,23 +4,23 @@
 #include <SDL2/SDL_mixer.h>
 #include <string>
 
-Player::Player() {
+Sound::Sound() {
     loadSounds();
 }
 
-Player::~Player() {
+Sound::~Sound() {
     stopPullSound();
     stopPushSound();
     unloadSounds();
 }
 
-void Player::loadSounds() {
+void Sound::loadSounds() {
     pullSound = Mix_LoadWAV("resources/audio/magnetPull.wav");
     pushSound = Mix_LoadWAV("resources/audio/magnetRepel.wav");
     jumpSound = Mix_LoadWAV("resources/audio/jump.wav");
 }
 
-void Player::unloadSounds() {
+void Sound::unloadSounds() {
     if (pullSound != nullptr) {
         Mix_FreeChunk(pullSound);
         pullSound = nullptr;
@@ -37,28 +37,28 @@ void Player::unloadSounds() {
     }
 }
 
-void Player::playPullSound() {
+void Sound::playPullSound() {
     if (pullSound == nullptr || pullChannel != -1)
         return;
 
     pullChannel = Mix_PlayChannel(-1, pullSound, -1);
 }
 
-void Player::playPushSound() {
+void Sound::playPushSound() {
     if (pushSound == nullptr || pushChannel != -1)
         return;
 
     pushChannel = Mix_PlayChannel(-1, pushSound, -1);
 }
 
-void Player::playJumpSound() {
+void Sound::playJumpSound() {
     if (jumpSound == nullptr)
         return;
 
     Mix_PlayChannel(-1, jumpSound, 0);
 }
 
-void Player::stopPullSound() {
+void Sound::stopPullSound() {
     if (pullChannel == -1)
         return;
 
@@ -66,7 +66,7 @@ void Player::stopPullSound() {
     pullChannel = -1;
 }
 
-void Player::stopPushSound() {
+void Sound::stopPushSound() {
     if (pushChannel == -1)
         return;
 
