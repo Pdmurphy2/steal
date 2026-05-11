@@ -389,10 +389,10 @@ void Game::draw() {
     SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
 
         //adding parallax Background here
-    SDL_Surface* bg_surface = SDL_LoadBMP("./resources/BG.bmp");
-    SDL_Surface* buildings_surface = SDL_LoadBMP("./resources/BGbuildings.bmp");
-    SDL_Surface* farbuildings_surface = SDL_LoadBMP("./resources/BGfarbuildings.bmp");
-    SDL_Surface* foreground_surface = SDL_LoadBMP("./resources/BGforeground.bmp");
+    SDL_Surface* bg_surface = SDL_LoadBMP("./resources/sprites/BG.bmp");
+    SDL_Surface* buildings_surface = SDL_LoadBMP("./resources/sprites/BGbuildings.bmp");
+    SDL_Surface* farbuildings_surface = SDL_LoadBMP("./resources/sprites/BGfarbuildings.bmp");
+    SDL_Surface* foreground_surface = SDL_LoadBMP("./resources/sprites/BGforeground.bmp");
 
     SDL_Texture* bg_texture = SDL_CreateTextureFromSurface(renderer,bg_surface);
     SDL_Texture* buildings_texture = SDL_CreateTextureFromSurface(renderer,buildings_surface);
@@ -473,7 +473,7 @@ void Game::draw() {
     SDL_RenderCopy(renderer, buildings_texture, NULL, &building);
     SDL_RenderCopy(renderer, buildings_texture, NULL, &building2);
 
-    SDL_RenderCopy(renderer, foreground_texture, NULL, &foreground);
+    SDL_RenderCopy(renderer, foreground_texture, &foreground, &foreground);
     SDL_RenderCopy(renderer, foreground_texture, NULL, &foreground2);
     //end parallax background
     SDL_RenderClear(renderer);
