@@ -47,7 +47,7 @@ int Game::init() {
     }
 
     // Later, once the menu is set up, we will wait till start is selected or pause when the game is paused
-    backgroundMusic = Mix_LoadMUS("resources/audio/BackgroundMusic.ogg");
+    backgroundMusic = Mix_LoadMUS("resources/audio/Steal_song.ogg");
     if (backgroundMusic == nullptr) {
         cerr << "Background music canoot be loaded. SDL_mixer Error: " << Mix_GetError() << endl;
         return -1;
