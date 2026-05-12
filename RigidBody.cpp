@@ -74,8 +74,10 @@ void RigidBody::AddForce(Vector2 Force) {
 
 void RigidBody::Update(float delta) {
     //Apply gravity
-    if (!Kinematic) { Velocity.y += 1000.0f * delta; }
 
+    if (!Kinematic && !Static && Grounded && Floor != nullptr && Floor->Kinematic)
+        Position += Floor->Velocity * delta;
+    if (!Kinematic) { Velocity.y += 1000.0f * delta; }
     //Apply velocity
     Position += Velocity * delta;
 
@@ -94,8 +96,6 @@ void RigidBody::Update(float delta) {
                     Floor = prb;
                     if (Velocity.y > 0) Velocity.y = 0;
                     Position = {Position.x, prb->Position.y - Height};
-
-                    /* PLAYER ON MOVING PLATFORM PHYSICS HERE */
                 }
                 //if normal is downwards
                 if (normal.Equals({0, 1})) {
