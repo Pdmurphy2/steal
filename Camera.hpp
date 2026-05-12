@@ -32,6 +32,7 @@ public:
              
         SDL_Rect worldToScreenRect(const SDL_Rect& worldRect) const;  // Convert world rect to screen
         int worldToScreenX(float worldX) const;  // Convert world x to screen
+        int worldToScreenY(float worldY) const;
         void snapTo(float targetX);
         void update(float targetX, float targetVx, float dt);
     
@@ -57,11 +58,16 @@ private:
 
     void clampToWorldBounds();
 
+    
+
 
     int screen_width, screen_height;
     int world_width, world_height;
 
     float cameraX;
+    float cameraY;
+    float zoom;
+    float smoothSpeedY;
     float lookAhead; // Look ahead offset
     float lookAheadDist; // Max look ahead
 

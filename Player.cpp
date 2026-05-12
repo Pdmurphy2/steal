@@ -366,7 +366,18 @@ void Player::Update(float delta) {
 }
 
 void Player::Draw(Camera* cam) {
-    Character.Move(cam->worldToScreenX(Body->Position.x), (int)Body->Position.y);
+
+    // Align sprite center to rigidbody center
+    float spriteX = Body->Position.x - ((Character.Size().x - Body->Width) * 0.5f);
+
+    // Align sprite feet to rigidbody bottom
+    float spriteY = Body->Position.y - (Character.Size().y - Body->Height);
+
+    Character.Move(
+        cam->worldToScreenX(spriteX),
+        cam->worldToScreenY(spriteY)
+    );
+
     Character.Draw();
 }
 
