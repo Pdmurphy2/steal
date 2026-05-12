@@ -147,7 +147,7 @@ bool Player::isValidMagnetTarget(const RigidBody *target) const
 {
     if (Body == nullptr || target == nullptr || target == Body.get())
         return false;
- 
+
     Vector2 playerCenter = Body->Center();
     Vector2 targetCenter = target->Center();
     if (playerCenter.DistanceTo(targetCenter) > MAGNET_RADIUS)
@@ -200,12 +200,12 @@ void Player::Input(SDL_Event event)
         else if (key == SDLK_LSHIFT || key == SDLK_j)
         {
             MetalPush = true;
-            Sound.playPushSound();
+            sound.playPushSound();
         }
         else if (key == SDLK_LCTRL || key == SDLK_k)
         {
             MetalPull = true;
-            Sound.playPullSound();
+            sound.playPullSound();
         }
         else if (key == SDLK_u)
         {
@@ -231,12 +231,12 @@ void Player::Input(SDL_Event event)
         else if (key == SDLK_LSHIFT || key == SDLK_j)
         {
             MetalPush = false;
-            Sound.stopPushSound();
+            sound.stopPushSound();
         }
         else if (key == SDLK_LCTRL || key == SDLK_k)
         {
             MetalPull = false;
-            Sound.stopPullSound();
+            sound.stopPullSound();
         }
         else if (key == SDLK_u)
         {
@@ -327,7 +327,7 @@ void Player::HandleBufferedJump()
     if (!(Jumping.isActive() && Grounded.isActive()))
         return;
 
-    playJumpSound();
+    sound.playJumpSound();
 
     Grounded.Set(false);
     Body->Grounded = false;
@@ -381,8 +381,8 @@ void Player::clearInputState() {
     Grounded.Set(false);
     Jumping.Set(false);
     PushTakeoffGrace.Set(false);
-    stopPullSound();
-    stopPushSound();
+    sound.stopPullSound();
+    sound.stopPushSound();
     UpdateAnimation({0, 0});
 }
 
