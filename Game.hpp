@@ -35,6 +35,10 @@ private:
     SDL_Event event = {};
     bool running = false;
     Mix_Music* backgroundMusic = nullptr;
+    SDL_Texture* parallaxBackgroundTexture = nullptr;
+    SDL_Texture* parallaxFarBuildingsTexture = nullptr;
+    SDL_Texture* parallaxBuildingsTexture = nullptr;
+    SDL_Texture* parallaxForegroundTexture = nullptr;
     std::size_t currentLevelIndex = 0;
     std::size_t selectedLevelIndex = 0;
     std::vector<std::string> levelFiles;
@@ -46,6 +50,9 @@ private:
 
     int error(const std::string& s);
     static bool isConfirmInput(SDL_Keycode key);
+    SDL_Texture* loadTexture(const std::string& filePath);
+    int loadParallaxTextures();
+    void destroyParallaxTextures();
     int init();
     void cleanup();
     int loadLevelFiles();
@@ -69,5 +76,7 @@ private:
     void drawMenuOverlay();
     void drawLevelSelectOverlay();
     void drawPauseOverlay();
+    void drawParallaxLayer(SDL_Texture* texture, float cameraX, float scrollFactor);
+    void drawParallaxBackground();
     void draw();
 };

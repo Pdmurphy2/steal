@@ -402,6 +402,10 @@ void Level::setCameraZoom(float zoom) {
         cam.snapTo(playerCenterX(), playerCenterY());
 }
 
+float Level::getCameraX() const {
+    return cam.getCameraX();
+}
+
 bool Level::isTouchingHazard() const {
     for (RigidBody* hazardObject : Physics::GetInstance().HazardObjects) {
         if (hazardObject == nullptr) continue;

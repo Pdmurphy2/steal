@@ -255,10 +255,10 @@ void MenuRenderer::drawLevelSelectMenu(SDL_Renderer* renderer, std::size_t selec
     const int panelHeight = SCREEN_H - (panelY * 2);
     const int centerX = SCREEN_W / 2;
     const int rowScale = 3;
-    const int rowHeight = 34;
+    const int rowHeight = 28;
     const int rowWidth = 300;
     const int levelRowX = centerX - (rowWidth / 2);
-    const int listTopY = panelY + 112;
+    const int listTopY = panelY + 90;
     const std::size_t maxVisibleRows = 7; // Only show part of the list so extra levels stay inside the menu panel
 
     drawMenuPanel(renderer, panelX, panelY, panelWidth, panelHeight);
@@ -266,7 +266,10 @@ void MenuRenderer::drawLevelSelectMenu(SDL_Renderer* renderer, std::size_t selec
 
     if (levelCount == 0) {
         font.drawCentered(renderer, "NO LEVELS FOUND", centerX, listTopY + 36, rowScale, TEXT_COLOR);
-    } else {
+    } 
+    
+    else 
+    {
         std::size_t visibleRowCount = levelCount;
         if (visibleRowCount > maxVisibleRows)
             visibleRowCount = maxVisibleRows;

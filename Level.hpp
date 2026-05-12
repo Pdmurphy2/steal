@@ -27,6 +27,7 @@ public:
     bool hasFailed() const;
     void clearPlayerInput();
     void setCameraZoom(float zoom);
+    float getCameraX() const;
     void draw();
 
 private:
