@@ -20,7 +20,7 @@ public:
 private:
     static constexpr float DELTA_TIME = 1.0f / 60.0f;
     static constexpr float NORMAL_CAMERA_ZOOM = 1.0f;
-    static constexpr float ZOOMED_CAMERA_ZOOM = 1.25f;
+    static constexpr float ZOOMED_CAMERA_ZOOM = 1.30f;
     static const int BACKGROUND_MUSIC_VOLUME = 24;
 
     enum class GameState {
