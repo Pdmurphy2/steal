@@ -52,10 +52,9 @@ int Game::loadParallaxTextures() {
     parallaxBackgroundTexture = loadTexture("resources/sprites/BG.bmp");
     parallaxFarBuildingsTexture = loadTexture("resources/sprites/BGfarbuildings.bmp");
     parallaxBuildingsTexture = loadTexture("resources/sprites/BGbuildings.bmp");
-    parallaxForegroundTexture = loadTexture("resources/sprites/BGforeground.bmp");
 
     if (parallaxBackgroundTexture == nullptr || parallaxFarBuildingsTexture == nullptr ||
-        parallaxBuildingsTexture == nullptr || parallaxForegroundTexture == nullptr) {
+        parallaxBuildingsTexture == nullptr) {
         return -1;
     }
 
@@ -76,11 +75,6 @@ void Game::destroyParallaxTextures() {
     if (parallaxBuildingsTexture != nullptr) {
         SDL_DestroyTexture(parallaxBuildingsTexture);
         parallaxBuildingsTexture = nullptr;
-    }
-
-    if (parallaxForegroundTexture != nullptr) {
-        SDL_DestroyTexture(parallaxForegroundTexture);
-        parallaxForegroundTexture = nullptr;
     }
 }
 
@@ -508,7 +502,6 @@ void Game::drawParallaxBackground() {
     drawParallaxLayer(parallaxBackgroundTexture, cameraX, 0.05f);
     drawParallaxLayer(parallaxFarBuildingsTexture, cameraX, 0.18f);
     drawParallaxLayer(parallaxBuildingsTexture, cameraX, 0.35f);
-    //drawParallaxLayer(parallaxForegroundTexture, cameraX, 0.65f);
 }
 
 void Game::draw() {

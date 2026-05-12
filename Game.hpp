@@ -38,7 +38,6 @@ private:
     SDL_Texture* parallaxBackgroundTexture = nullptr;
     SDL_Texture* parallaxFarBuildingsTexture = nullptr;
     SDL_Texture* parallaxBuildingsTexture = nullptr;
-    SDL_Texture* parallaxForegroundTexture = nullptr;
     std::size_t currentLevelIndex = 0;
     std::size_t selectedLevelIndex = 0;
     std::vector<std::string> levelFiles;
