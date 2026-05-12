@@ -52,7 +52,9 @@ const MenuRenderer::MenuRow* MenuRenderer::getPauseMenuSystemRows(std::size_t& r
     static const MenuRow rows[] = {
         {"P / ESC", "RESUME"},
         {"L", "LEVEL SELECT"},
-        {"R", "RESTART LEVEL"}
+        {"R", "RESTART LEVEL"},
+        {"1", "NORMAL ZOOM"},
+        {"2", "ZOOM IN"}
     };
 
     rowCount = sizeof(rows) / sizeof(rows[0]);

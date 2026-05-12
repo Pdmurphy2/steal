@@ -86,7 +86,11 @@ Vector2 ArrowIndicator::bodyCenter(const RigidBody& body){
 
 // Convert world point to screen point
 SDL_Point ArrowIndicator::toScreenPoint(const Camera& cam, Vector2 worldPoint) {
-    return {cam.worldToScreenX(worldPoint.x), (int)std::lround(worldPoint.y)};
+
+    int screenX = cam.worldToScreenX(worldPoint.x);
+    int screenY = (int)std::lround(worldPoint.y - cam.getCameraY());
+
+    return {screenX, screenY};
 }
 
 bool ArrowIndicator::buildArrowData(const Player& player, const RigidBody& object, ArrowData& arrowData) const {

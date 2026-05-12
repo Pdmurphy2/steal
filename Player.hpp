@@ -48,20 +48,26 @@ class Player : public Sound
         void clearInputState();
         void Jump();
 
-    private:
-        static constexpr int RIGHT_ROW = 2;
-        static constexpr int LEFT_ROW = 3;
-        static constexpr int PLAYER_SIZE = 16;
-        const float MAX_SPEED = 400.0;
-        const float ACCELERATION = 1200.0;
-        const float JUMP_FORCE = 300.0;
-        const float MAGNET_FORCE = 80000.0;
-        const float MAGNET_RADIUS = 260.0;
-        const float MIN_MAGNET_DISTANCE = 96.0;
-        const float ROCKET_JUMP_SCALE = 1.5f;
-        const float AIR_PUSH_SCALE = 0.4f;
-        bool facingRight = true;
-
+private:
+    static constexpr int JUMPRIGHT_ROW = 0;
+    static constexpr int JUMPLEFT_ROW = 1;
+    static constexpr int RIGHT_ROW = 2;
+    static constexpr int LEFT_ROW = 3;
+    static constexpr int PLAYER_SIZE = 16;
+    const float MAX_SPEED = 400.0;
+    const float ACCELERATION = 1200.0;
+    const float JUMP_FORCE = 300.0;
+    const float MAGNET_FORCE = 80000.0;
+    const float MAGNET_RADIUS = 260.0;
+    const float MIN_MAGNET_DISTANCE = 96.0;
+    const float ROCKET_JUMP_SCALE = 1.5f;
+    const float AIR_PUSH_SCALE = 0.4f;
+    bool facingRight = true;
+    Mix_Chunk* pullSound = nullptr;
+    Mix_Chunk* pushSound = nullptr;
+    Mix_Chunk* jumpSound = nullptr;
+    int pullChannel = -1;
+    int pushChannel = -1;
 
         static bool isLineWithinRange(float lineAxisStart, float lineDelta, float obstacleRangeStart, float obstacleRangeEnd,
                                     float& overlapLineStart, float& overlapLineEnd);

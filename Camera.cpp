@@ -12,6 +12,9 @@ Camera::Camera(int screen_w, int screen_h) {
     world_height = 0;
 
     cameraX = 0.0f;
+    cameraY = 0.0f;
+    zoom = 1.0f;
+    smoothSpeedY = 5.0f;
     lookAhead = 0.0f;
     lookAheadDist = 100.0f;
 
@@ -80,12 +83,22 @@ void Camera::setLookSmooth(float speed) {lookAheadSmooth = speed;}
 
 void Camera::setMaxLookAheadSpeed(float speed) {maxSpeed = max<float>(0.0, speed);}
 
+void Camera::setZoom(float cameraZoom) {
+    zoom = max(1.0f, cameraZoom);
+    clampToWorldBounds();
+}
+
 // Camera X in world space
 float Camera::getCameraX() const {return cameraX;}
 
+// Camera Y in world space
+float Camera::getCameraY() const {return cameraY;}
 
-void Camera::snapTo(float targetX) {
+float Camera::getZoom() const {return zoom;}
+
+void Camera::snapTo(float targetX, float targetY) {
     cameraX = targetX - halfScreenWidth();
+    cameraY = targetY - halfScreenHeight();
     lookAhead = 0.0;
     turnTimer = 0.0;
     facingDir = DIRECTION_STOPPED;
@@ -94,7 +107,7 @@ void Camera::snapTo(float targetX) {
     clampToWorldBounds();
 }
 
-void Camera::update(float targetX, float targetVx, float dt) {
+void Camera::update(float targetX, float targetY, float targetVx, float dt) {
     if (dt <= 0.0) return;
 
     int currentMoveDirection = movementDir(targetVx);
@@ -110,9 +123,12 @@ void Camera::update(float targetX, float targetVx, float dt) {
     if (reversingLook) speed *= reverseLookDamping; // Less jarring transition
     lookAhead = smoothToward(lookAhead, desiredOffset, speed, dt);
     
-    float desiredX = (targetX - halfScreenWidth()) + lookAhead; // center target then lead offset
+    float horizontalBias = (screen_width / zoom) * 0.40f;
+    float desiredX = targetX - horizontalBias + lookAhead;
+    float desiredY = targetY - halfScreenHeight();
 
     cameraX = smoothToward(cameraX, desiredX, smoothSpeed, dt);
+    cameraY = smoothToward(cameraY, desiredY, smoothSpeedY, dt);
     clampToWorldBounds();
 }
 
@@ -120,16 +136,25 @@ void Camera::update(float targetX, float targetVx, float dt) {
 SDL_Rect Camera::worldToScreenRect(const SDL_Rect& worldRect) const {
     SDL_Rect screenRect = worldRect;
     screenRect.x = (int)round((float)worldRect.x - cameraX);
+    screenRect.y = (int)round(worldRect.y - cameraY);
     return screenRect;
 }
 
 // Convert world x to camera space
 int Camera::worldToScreenX(float worldX) const {
-    return (int)round(worldX - cameraX);
+    return (int)std::round(worldX - cameraX);
+}
+
+int Camera::worldToScreenY(float worldY) const {
+    return (int)std::round(worldY - cameraY);
 }
 
 float Camera::halfScreenWidth() const {
-    return (float)screen_width * 0.5;
+    return ((float)screen_width / zoom) * 0.5f;
+}
+
+float Camera::halfScreenHeight() const {
+    return ((float)screen_height / zoom) * 0.5f;
 }
 
 int Camera::movementDir(float playerVelocityX) {
@@ -200,12 +225,24 @@ float Camera::movementSpeedScale(float vx) const {
 }
 
 // Camera stays within world X bounds
-float Camera::maxCameraX() const { 
-    return max<float>(0.0, (float)world_width - (float)screen_width);
+float Camera::maxCameraX() const {
+    float visibleWidth = (float)screen_width / zoom;
+    return std::max(0.0f, (float)world_width - visibleWidth);
+}
+
+float Camera::maxCameraY() const {
+    float visibleHeight = (float)screen_height / zoom;
+    return std::max(0.0f, (float)world_height - visibleHeight);
 }
 
 void Camera::clampToWorldBounds() {
-    if (world_width <= 0) return;
-    float maxX = maxCameraX();
-    cameraX = clamp<float>(cameraX, 0.0, maxX);
+    if (world_width > 0) {
+        float maxX = maxCameraX();
+        cameraX = clamp<float>(cameraX, 0.0, maxX);
+    }
+
+    if (world_height > 0) {
+        float maxY = maxCameraY();
+        cameraY = clamp<float>(cameraY, 0.0, maxY);
+    }
 }

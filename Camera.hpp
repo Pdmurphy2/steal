@@ -28,12 +28,16 @@ public:
         void setRecenterSmooth(float speed);
         void setLookSmooth(float speed);
         void setMaxLookAheadSpeed(float speed);
+        void setZoom(float cameraZoom);
         float getCameraX() const; // camera X in world
+        float getCameraY() const; // camera Y in world
+        float getZoom() const;
              
         SDL_Rect worldToScreenRect(const SDL_Rect& worldRect) const;  // Convert world rect to screen
         int worldToScreenX(float worldX) const;  // Convert world x to screen
-        void snapTo(float targetX);
-        void update(float targetX, float targetVx, float dt);
+        int worldToScreenY(float worldY) const;
+        void snapTo(float targetX, float targetY);
+        void update(float targetX, float targetY, float targetVx, float dt);
     
 private:
     
@@ -44,6 +48,7 @@ private:
     };
 
     float halfScreenWidth() const;
+    float halfScreenHeight() const;
 
     int movementDir(float playerVelocityX);
 
@@ -54,14 +59,20 @@ private:
     float movementSpeedScale(float vx) const; // Scale velocity 0-1
 
     float maxCameraX() const; // Max x so screen's right edge doesn't go past world's edge
+    float maxCameraY() const;
 
     void clampToWorldBounds();
+
+    
 
 
     int screen_width, screen_height;
     int world_width, world_height;
 
     float cameraX;
+    float cameraY;
+    float zoom;
+    float smoothSpeedY;
     float lookAhead; // Look ahead offset
     float lookAheadDist; // Max look ahead
 

@@ -60,6 +60,8 @@ int Game::init() {
 
     Mix_VolumeMusic(BACKGROUND_MUSIC_VOLUME);
 
+    
+
     return 0;
 }
 
@@ -155,6 +157,7 @@ int Game::loadLevel(const string& filePath) {
 
     try {
         level = make_unique<Level>(renderer, filePath);
+        level->setCameraZoom(cameraZoom);
     } 
     catch (const exception& e) {
         return error(e.what());
@@ -207,6 +210,27 @@ void Game::openLevelSelect(GameState returnState) {
     levelSelectReturnState = returnState;
     clearCurrentLevelInput();
     gameState = GameState::LevelSelect;
+}
+
+void Game::setCameraZoom(float zoom) {
+    cameraZoom = zoom;
+
+    if (level != nullptr)
+        level->setCameraZoom(cameraZoom);
+}
+
+bool Game::handleCameraZoomInput(SDL_Keycode key) {
+    if (key == SDLK_1 || key == SDLK_KP_1) {
+        setCameraZoom(NORMAL_CAMERA_ZOOM);
+        return true;
+    }
+
+    if (key == SDLK_2 || key == SDLK_KP_2) {
+        setCameraZoom(ZOOMED_CAMERA_ZOOM);
+        return true;
+    }
+
+    return false;
 }
 
 void Game::pauseGame() {
@@ -315,6 +339,9 @@ void Game::handlePlayingEvent(const SDL_Event& currentEvent) {
             pauseGame();
             return;
         }
+
+        if (handleCameraZoomInput(key))
+            return;
     }
 
     if (level != nullptr)
@@ -335,6 +362,9 @@ void Game::handlePausedEvent(const SDL_Event& currentEvent) {
         openLevelSelect(GameState::Paused);
         return;
     }
+
+    if (handleCameraZoomInput(key))
+        return;
 
     if (key == SDLK_r) {
         if (restartCurrentLevel() != 0) {
@@ -368,6 +398,8 @@ void Game::update() {
 
     if (loadCurrentLevel() != 0)
         running = false;
+
+    
 }
 
 void Game::drawMenuOverlay() {
@@ -384,6 +416,95 @@ void Game::drawPauseOverlay() {
 
 void Game::draw() {
     SDL_SetRenderDrawColor(renderer, BLACK, 0xFF);
+
+        //adding parallax Background here
+    SDL_Surface* bg_surface = SDL_LoadBMP("./resources/sprites/BG.bmp");
+    SDL_Surface* buildings_surface = SDL_LoadBMP("./resources/sprites/BGbuildings.bmp");
+    SDL_Surface* farbuildings_surface = SDL_LoadBMP("./resources/sprites/BGfarbuildings.bmp");
+    SDL_Surface* foreground_surface = SDL_LoadBMP("./resources/sprites/BGforeground.bmp");
+
+    SDL_Texture* bg_texture = SDL_CreateTextureFromSurface(renderer,bg_surface);
+    SDL_Texture* buildings_texture = SDL_CreateTextureFromSurface(renderer,buildings_surface);
+    SDL_Texture* farbuildings_texture = SDL_CreateTextureFromSurface(renderer,farbuildings_surface);
+    SDL_Texture* foreground_texture = SDL_CreateTextureFromSurface(renderer,foreground_surface);
+
+    SDL_FreeSurface(bg_surface);
+    SDL_FreeSurface(buildings_surface);
+    SDL_FreeSurface(farbuildings_surface);
+    SDL_FreeSurface(foreground_surface);
+
+    SDL_Rect bg;
+    bg.x=0;
+    bg.y=0;
+    bg.w=640;
+    bg.h=480;
+
+    SDL_Rect bg2;
+    bg2.x=-639;
+    bg2.y=0;
+    bg2.w=640;
+    bg2.h=480;
+
+    SDL_Rect building;
+    building.x=0;
+    building.y=0;
+    building.w=640;
+    building.h=480;
+
+    SDL_Rect building2;
+    building2.x=-639;
+    building2.y=0;
+    building2.w=640;
+    building2.h=480;
+
+    SDL_Rect farbuilding;
+    farbuilding.x=0;
+    farbuilding.y=0;
+    farbuilding.w=640;
+    farbuilding.h=480;
+
+    SDL_Rect farbuilding2;
+    farbuilding2.x=-639;
+    farbuilding2.y=0;
+    farbuilding2.w=640;
+    farbuilding2.h=480;
+
+    SDL_Rect foreground;
+    foreground.x=0;
+    foreground.y=0;
+    foreground.w=640;
+    foreground.h=480;
+
+    SDL_Rect foreground2;
+    foreground2.x=0;
+    foreground2.y=0;
+    foreground2.w=640;
+    foreground2.h=480;
+
+     if(bg.x >639){ bg.x = -639;}
+    if(bg2.x >639){ bg2.x = -639;}
+
+    if(building.x >639){ building.x = -639;}
+    if(building2.x >639){ building2.x = -639;}
+
+    if(farbuilding.x >639){ farbuilding.x = -639;}
+    if(farbuilding2.x >639){ farbuilding2.x = -639;}
+
+    if(foreground.x >639){ foreground.x = -639;}
+    if(foreground2.x >639){ foreground2.x = -639;}
+
+    SDL_RenderCopy(renderer, bg_texture, NULL, &bg);
+    SDL_RenderCopy(renderer, bg_texture, NULL, &bg2);
+
+    SDL_RenderCopy(renderer, farbuildings_texture, NULL, &farbuilding);
+    SDL_RenderCopy(renderer, farbuildings_texture, NULL, &farbuilding2);
+
+    SDL_RenderCopy(renderer, buildings_texture, NULL, &building);
+    SDL_RenderCopy(renderer, buildings_texture, NULL, &building2);
+
+    SDL_RenderCopy(renderer, foreground_texture, &foreground, &foreground);
+    SDL_RenderCopy(renderer, foreground_texture, NULL, &foreground2);
+    //end parallax background
     SDL_RenderClear(renderer);
 
     if (level != nullptr)
@@ -408,6 +529,8 @@ int Game::run() {
 
     running = true;
     gameState = GameState::Menu;
+
+    
 
     while (running) {
         handleEvents();
