@@ -156,6 +156,7 @@ int Game::loadLevel(const string& filePath) {
 
     try {
         level = make_unique<Level>(renderer, filePath);
+        level->setCameraZoom(cameraZoom);
     } 
     catch (const exception& e) {
         return error(e.what());
@@ -208,6 +209,13 @@ void Game::openLevelSelect(GameState returnState) {
     levelSelectReturnState = returnState;
     clearCurrentLevelInput();
     gameState = GameState::LevelSelect;
+}
+
+void Game::setCameraZoom(float zoom) {
+    cameraZoom = zoom;
+
+    if (level != nullptr)
+        level->setCameraZoom(cameraZoom);
 }
 
 void Game::pauseGame() {
@@ -334,6 +342,16 @@ void Game::handlePausedEvent(const SDL_Event& currentEvent) {
 
     if (key == SDLK_l) {
         openLevelSelect(GameState::Paused);
+        return;
+    }
+
+    if (key == SDLK_1 || key == SDLK_KP_1) {
+        setCameraZoom(NORMAL_CAMERA_ZOOM);
+        return;
+    }
+
+    if (key == SDLK_2 || key == SDLK_KP_2) {
+        setCameraZoom(ZOOMED_CAMERA_ZOOM);
         return;
     }
 

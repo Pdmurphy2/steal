@@ -179,7 +179,7 @@ void Level::loadFromFile(const string& filePath) {
 
     cam.setWorldSize(worldWidth, worldHeight);
     cam.setMaxLookAheadSpeed(player->getMaxSpeed());
-    cam.snapTo(playerCenterX());
+    cam.snapTo(playerCenterX(), playerCenterY());
 }
 
 void Level::addBlocks(const vector<string>& rows) {
@@ -391,6 +391,17 @@ float Level::playerCenterX() const {
     return player->Body->Position.x + (player->Body->Width * 0.5f);
 }
 
+float Level::playerCenterY() const {
+    return player->Body->Position.y + (player->Body->Height * 0.5f);
+}
+
+void Level::setCameraZoom(float zoom) {
+    cam.setZoom(zoom);
+
+    if (player != nullptr)
+        cam.snapTo(playerCenterX(), playerCenterY());
+}
+
 bool Level::isTouchingHazard() const {
     for (RigidBody* hazardObject : Physics::GetInstance().HazardObjects) {
         if (hazardObject == nullptr) continue;
@@ -436,7 +447,7 @@ void Level::update(float delta) {
         return;
     }
 
-    cam.update(playerCenterX(), player->Body->Velocity.x, delta);
+    cam.update(playerCenterX(), playerCenterY(), player->Body->Velocity.x, delta);
 }
 
 bool Level::isComplete() const {
@@ -548,6 +559,8 @@ void Level::drawCollectibles() {
 }
 
 void Level::draw() {
+    SDL_RenderSetScale(renderer, cam.getZoom(), cam.getZoom());
+
     drawBlocks();
     drawMetalObjects();
     drawHazardObjects();
@@ -556,4 +569,6 @@ void Level::draw() {
 
     arrowIndicator.drawMagnetArrows(renderer, cam, *player, Physics::GetInstance().MetalObjects);
     player->Draw(&cam);
+
+    SDL_RenderSetScale(renderer, 1.0f, 1.0f);
 }

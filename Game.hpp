@@ -19,6 +19,8 @@ public:
 
 private:
     static constexpr float DELTA_TIME = 1.0f / 60.0f;
+    static constexpr float NORMAL_CAMERA_ZOOM = 1.0f;
+    static constexpr float ZOOMED_CAMERA_ZOOM = 1.25f;
     static const int BACKGROUND_MUSIC_VOLUME = 24;
 
     enum class GameState {
@@ -40,6 +42,7 @@ private:
     MenuRenderer menuRenderer;
     GameState gameState = GameState::Menu;
     GameState levelSelectReturnState = GameState::Menu;
+    float cameraZoom = NORMAL_CAMERA_ZOOM;
 
     int error(const std::string& s);
     static bool isConfirmInput(SDL_Keycode key);
@@ -53,6 +56,7 @@ private:
     bool startGame();
     bool startSelectedLevel();
     void openLevelSelect(GameState returnState);
+    void setCameraZoom(float zoom);
     void pauseGame();
     void resumeGame();
     void handleEvents();

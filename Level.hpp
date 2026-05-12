@@ -26,6 +26,7 @@ public:
     bool isComplete() const;
     bool hasFailed() const;
     void clearPlayerInput();
+    void setCameraZoom(float zoom);
     void draw();
 
 private:
@@ -126,6 +127,7 @@ private:
     static SDL_Rect shrinkRect(SDL_Rect rect, int shrinkX, int shrinkY);
     static bool rectanglesAreSeparated(const SDL_Rect& firstRect, const SDL_Rect& secondRect);
     float playerCenterX() const;
+    float playerCenterY() const;
     bool isTouchingHazard() const;
     bool isPlayerOutsideLevelBounds() const;
     void drawBlocks();
