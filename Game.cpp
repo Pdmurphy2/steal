@@ -218,6 +218,20 @@ void Game::setCameraZoom(float zoom) {
         level->setCameraZoom(cameraZoom);
 }
 
+bool Game::handleCameraZoomInput(SDL_Keycode key) {
+    if (key == SDLK_1 || key == SDLK_KP_1) {
+        setCameraZoom(NORMAL_CAMERA_ZOOM);
+        return true;
+    }
+
+    if (key == SDLK_2 || key == SDLK_KP_2) {
+        setCameraZoom(ZOOMED_CAMERA_ZOOM);
+        return true;
+    }
+
+    return false;
+}
+
 void Game::pauseGame() {
     if (gameState != GameState::Playing)
         return;
@@ -324,6 +338,9 @@ void Game::handlePlayingEvent(const SDL_Event& currentEvent) {
             pauseGame();
             return;
         }
+
+        if (handleCameraZoomInput(key))
+            return;
     }
 
     if (level != nullptr)
@@ -345,15 +362,8 @@ void Game::handlePausedEvent(const SDL_Event& currentEvent) {
         return;
     }
 
-    if (key == SDLK_1 || key == SDLK_KP_1) {
-        setCameraZoom(NORMAL_CAMERA_ZOOM);
+    if (handleCameraZoomInput(key))
         return;
-    }
-
-    if (key == SDLK_2 || key == SDLK_KP_2) {
-        setCameraZoom(ZOOMED_CAMERA_ZOOM);
-        return;
-    }
 
     if (key == SDLK_r) {
         if (restartCurrentLevel() != 0) {

@@ -57,6 +57,7 @@ private:
     bool startSelectedLevel();
     void openLevelSelect(GameState returnState);
     void setCameraZoom(float zoom);
+    bool handleCameraZoomInput(SDL_Keycode key);
     void pauseGame();
     void resumeGame();
     void handleEvents();
